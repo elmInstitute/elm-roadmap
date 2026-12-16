@@ -886,10 +886,10 @@ var root=$("m"),M={who:null,tab:"me",sp:1,openP:{},just:null,legacy:false},ctx=n
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v);}catch(e){}return null;}
 function js(k){try{return JSON.parse(ls(k)||"{}")||{};}catch(e){return {};}}
 var API=window.ELM_API||"https://script.google.com/macros/s/AKfycbzWziPBuJ8vwG44NwvOX819htYl_IlKxt88OBdot26suDLooNH8O5NF-WRs45E42j8d/exec";
-var ADMIN="Abdullah",SK=["backlog","todo","doing","done"],SL={backlog:"Backlog",todo:"To do",doing:"In progress",done:"Done"};
+var ADM={Abdullah:1,Test:1},SK=["backlog","todo","doing","done"],SL={backlog:"Backlog",todo:"To do",doing:"In progress",done:"Done"};
 var TOK=ls("elm-tok")||"",IN=!!TOK&&!!ls("elm-me"),gEmail="",gName="";
 var TICK=js("elm-ticks"),STAT=js("elm-stat"),PASS=ls("elm-pass")||"",pend=null;
-M.who=ls("elm-me");
+M.me=ls("elm-me");M.who=ls("elm-as")||M.me;
 var LONG=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
 var CH=[{n:"Plan",m:"December",c:"var(--mustard)",s:1,e:3},{n:"Build",m:"January",c:"var(--orange)",s:4,e:7},{n:"Open",m:"February",c:"var(--green)",s:8,e:8}];
 var AVC=[["#D43840",0],["#5470C4",0],["#3F5E4A",0],["#F2601F",1],["#F9AD21",1]];
@@ -911,7 +911,7 @@ function av(p,c){var h=0,i;for(i=0;i<p.length;i++)h=(h*31+p.charCodeAt(i))%997;v
 function chOf(n){return n<=3?0:n<=7?1:2;}
 function stat(x,n){var r=STAT[key(x,n)];return r&&SL[r.s]?r.s:(n>curSp()?"backlog":"todo");}
 function isDone(n){return function(x){return stat(x,n)==="done";};}
-function canEdit(x){return !!M.who&&(M.who===ADMIN||isMine(x));}
+function canEdit(x){return !!M.me&&(!!ADM[M.me]||isMine(x));}
 var NEXT={backlog:["todo","Move to To do"],todo:["doing","Start working on it"],doing:["done","Mark as done"],done:["doing","Reopen it"]};
 function buzz(){try{if(navigator.vibrate)navigator.vibrate(14);}catch(e){}}
 function gl(s){return '<i class="st st-'+s+'" aria-hidden="true">'+(s==="done"?CHECK:"")+'</i>';}
@@ -987,7 +987,7 @@ function setStatus(x,n,s){
   if(API&&!TOK){signOut();return;}
   var k=key(x,n),prev=STAT[k];
   function back(t){if(prev)STAT[k]=prev;else delete STAT[k];keepStat();M.just=null;redraw();paint(stat(x,n));say(t);}
-  buzz();STAT[k]={s:s,by:M.who,at:new Date().toISOString()};keepStat();M.just=s==="done"?k:null;redraw();paint(s);
+  buzz();STAT[k]={s:s,by:M.me,at:new Date().toISOString()};keepStat();M.just=s==="done"?k:null;redraw();paint(s);
   if(!API){say("Saved on this device only. Sharing with the team is not switched on yet.");return;}
   say("Saving");
   post({key:k,status:s,who:M.who,title:deliv(x,n),token:TOK}).then(function(r){
@@ -1023,7 +1023,9 @@ function sheetSprint(k){var all=inSp(k),h='<p class="s-meta">'+range(k)+'</p><h2
 function sheetCh(ci){var ph=document.querySelectorAll(".ph")[ci],h='<p class="s-meta">'+CH[ci].m+'</p><h2>By the end of the '+CH[ci].n+' chapter</h2>';
   if(ph)[].forEach.call(ph.querySelectorAll(".phgrp"),function(g){h+='<h3>'+esc(g.querySelector("b").textContent)+'</h3><ul class="mlist">'+[].map.call(g.querySelectorAll("li"),function(li){return '<li><div><i class="bul"></i><span>'+esc(li.textContent)+'</span></div></li>';}).join("")+'</ul>';});
   openSheet(h);}
-function sheetWho(){openSheet('<h2>You are '+esc(M.who||"signed in")+'</h2><p>Signed in on this device. Sign out if someone else will use it.</p>','<button class="btn ghost" data-mact="out">Sign out</button>');}
+function sheetWho(){var h='<h2>You are '+esc(M.me||"signed in")+'</h2><p>Signed in on this device. Sign out if someone else will use it.</p>';
+  if(ADM[M.me])h+='<h3>See the app as</h3><div class="who-grid">'+names().map(function(p){return '<button data-mw="'+esc(p)+'" aria-pressed="'+(p===M.who)+'">'+av(p,"big")+esc(p)+'</button>';}).join("")+'</div><p class="s-hint">Only you get this switch. Changes you make are still saved under your own name.</p>';
+  openSheet(h,'<button class="btn ghost" data-mact="out">Sign out</button>');}
 function gate(step,err){var g=$("mgate"),h='<div class="mgate-in"><img src="logo.png" alt="Elm">';
   if(step==="email")h+='<h1>Team only. No tourists.</h1><p>This is where Elm and Arqam Space get built. Type your email and we will send you a code.</p><form class="passf" id="g-form" data-step="email"><label for="g-in">'+(err||"Your email")+'</label><div><input id="g-in" type="email" inputmode="email" autocomplete="email" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="send" required value="'+esc(gEmail)+'"><button class="btn" id="g-go">Send code</button></div></form><button class="linkbtn" data-mact="nosy">I am just looking</button>';
   else if(step==="code")h+='<p class="gar" lang="ar" dir="rtl">جاهز تبلّش؟</p><h1>Check your inbox'+(gName?", "+esc(gName):"")+'.</h1><p>We sent a 6-digit code to '+esc(gEmail)+'. It works for 10 minutes.</p><form class="passf" id="g-form" data-step="code"><label for="g-in">'+(err||"Your code")+'</label><div><input id="g-in" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]*" maxlength="6" enterkeyhint="go" required><button class="btn" id="g-go">Come in</button></div></form><button class="linkbtn" data-mact="gcode">Use a different email</button>';
@@ -1031,13 +1033,13 @@ function gate(step,err){var g=$("mgate"),h='<div class="mgate-in"><img src="logo
   else h+='<h1>Just looking? This is not a museum.</h1><p>Nothing to see here. The plan is for the people building it. If that is you, come in with your email.</p><button class="btn" data-mact="gcode">Fine, I am on the team</button>';
   g.innerHTML=h+'</div>';g.hidden=false;g.scrollTop=0;document.documentElement.style.overflow="hidden";var f=$("g-in");if(f){f.addEventListener("focus",function(){setTimeout(function(){try{f.scrollIntoView({block:"center",behavior:"smooth"});}catch(e){}},300);});if(step==="code"||window.matchMedia("(hover:hover)").matches)f.focus();}}
 function ungate(){$("mgate").hidden=true;if($("msheet").hidden)document.documentElement.style.overflow="";}
-function signOut(){TOK="";ls("elm-tok","");IN=false;closeSheet();gate("email");}
+function signOut(){TOK="";ls("elm-tok","");ls("elm-as","");M.who=M.me;IN=false;closeSheet();gate("email");}
 function tryGate(step,v){var b=$("g-go");b.textContent="One second";b.disabled=true;
   function net(){gate(step,"Could not reach the server. Check your connection and try again.");}
   if(step==="email"){gEmail=v.trim().toLowerCase();post({action:"code",email:gEmail}).then(function(r){
       if(r&&r.ok){gName=r.name||"";gate("code");}else if(r&&r.error==="unknown")gate("nope","unknown");else gate("email",r&&r.error==="slow"?"Too many tries. Wait a few minutes, then try again.":"Could not send the code. Try again.");}).catch(net);}
   else post({action:"verify",email:gEmail,code:v.trim()}).then(function(r){
-      if(r&&r.ok){TOK=r.token;ls("elm-tok",TOK);M.who=r.name;ls("elm-me",r.name);IN=true;M.openP={};if(r.statuses){STAT=r.statuses;keepStat();}ungate();draw();}
+      if(r&&r.ok){TOK=r.token;ls("elm-tok",TOK);M.me=M.who=r.name;ls("elm-me",r.name);ls("elm-as","");IN=true;M.openP={};if(r.statuses){STAT=r.statuses;keepStat();}ungate();draw();}
       else gate("code",r&&r.error==="slow"?"Too many tries. Go back and ask for a new code.":"Nope, that is not the code. Try again.");}).catch(net);}
 function sheetHow(){var c=$("page-how").cloneNode(true),hd=c.querySelector(".hero");if(hd)hd.parentNode.removeChild(hd);openSheet('<h2>How we work</h2><div class="how-in">'+c.innerHTML+'</div>');}
 
@@ -1052,7 +1054,7 @@ root.addEventListener("click",function(e){
   else if(d.mact==="nosy"){gate("nope");}
   else if(d.mact==="gcode"){gate("email");}
   else if(d.mact==="out"){signOut();}
-  else if(d.mw!==undefined){M.who=d.mw;ls("elm-me",M.who);M.openP={};closeSheet();ungate();draw();}
+  else if(d.mw!==undefined){M.who=d.mw;ls("elm-as",M.who);M.openP={};closeSheet();ungate();draw();}
   else if(d.mstep){M.sp=+d.mstep;drawTeam();}
   else if(d.mp!==undefined){on=!b.parentNode.classList.contains("open");M.openP[d.mp]=on;b.parentNode.classList.toggle("open",on);b.setAttribute("aria-expanded",on);}
   else if(d.mstop){sheetSprint(+d.mstop);}
