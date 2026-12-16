@@ -188,12 +188,12 @@ footer{padding:96px 0 60px;text-align:center;font-size:14px;color:var(--muted)}
 .cdays{display:grid;grid-template-columns:repeat(7,1fr)}
 .cdays div{text-align:center;padding:10px 0 8px;font-size:13px;color:var(--muted);line-height:1.2}
 .cdays b{display:block;font-size:17px;color:var(--ink);font-weight:700}
-.cdays .we{color:var(--faint)}.cdays .we b{color:var(--faint)}
+
 .cdays .now b{display:inline-block;background:var(--red);color:#fff;border-radius:999px;padding:0 9px}
 .cdays .now{color:var(--red);font-weight:700}
 .cname{padding:14px 10px 14px 0;font-weight:700;font-size:16px}
 .cname small{display:block;font-weight:400;font-size:13px;color:var(--muted)}
-.ctrack{display:grid;grid-template-columns:repeat(7,1fr);gap:6px 0;padding:10px 0;grid-auto-flow:row dense;background:linear-gradient(to right,transparent 0,transparent 28.571%,var(--soft) 28.571%,var(--soft) 57.143%,transparent 57.143%)}
+.ctrack{display:grid;grid-template-columns:repeat(7,1fr);gap:6px 0;padding:10px 0;grid-auto-flow:row dense}
 .cbar{margin:0 4px;border:0;border-radius:12px;padding:9px 12px;text-align:left;background:color-mix(in srgb,var(--c) 13%,var(--bg));min-width:0;display:flex;flex-direction:column;gap:3px}
 .cbar:hover{box-shadow:0 0 0 2px var(--c)}
 .cbar.u{background:color-mix(in srgb,var(--c) 30%,var(--bg));box-shadow:inset 5px 0 0 var(--c);padding-left:16px}
@@ -227,7 +227,7 @@ footer{padding:96px 0 60px;text-align:center;font-size:14px;color:var(--muted)}
     <div class="head"><h2>What we deliver this sprint</h2><p><span class="wide">One row per project, one column per day. Each bar is one thing to deliver this week and ends on the day it is due. Tap a bar to see the ticket it belongs to.</span><span class="narrow">Grouped by project. Each card is one thing to deliver this week, with its owner and due day. Tap a card to see its ticket.</span></p></div>
     <div class="filters whobar" style="flex-direction:column;align-items:center;gap:10px"><div class="seg" id="whoseg" aria-label="Show one person's work"></div></div>
     <div class="bscroll"><div class="cal" id="cal"></div></div>
-    <p class="note"><span class="wide">Shaded columns are the weekend, Friday and Saturday. </span>Pick a name above to see one person's deliverables. The ticket under each one can run over several sprints. Red is Elm, blue is Arqam Space, and a solid edge means urgent.</p>
+    <p class="note">Pick a name above to see one person's deliverables. The ticket under each one can run over several sprints. Red is Elm, blue is Arqam Space, and a solid edge means urgent.</p>
   </section>
 
   <footer>Owners are added as the team is confirmed.</footer>
@@ -588,8 +588,19 @@ drawSteps();drawBoard();drawProjects();show(location.hash.slice(1));
 <style>
 #m{display:none}
 html.is-m body{padding:0}
-html.is-m .wrap,html.is-m .nav{display:none}
+html.is-m .wrap,html.is-m .nav,html.is-m .mback{display:none}
 html.is-m #m{display:block}
+.mback{position:fixed;z-index:12;left:16px;top:12px;min-height:44px;border:0;border-radius:999px;padding:0 18px;background:var(--ink);color:var(--bg);font:700 15px var(--body);cursor:pointer}
+.mtop>div{display:flex;align-items:center;gap:18px}
+.mleg{display:none}
+/* computer: the same three views, side by side */
+html.is-wide .m{max-width:1240px;padding:0 32px 56px}
+html.is-wide .mleg{display:block}
+html.is-wide .mtabs,html.is-wide .mcard[data-mtab],html.is-wide .mroad{display:none}
+html.is-wide .mvs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:48px;align-items:start}
+html.is-wide .mv{display:block}
+html.is-wide .msheet{align-items:center}
+html.is-wide .msheet-c{border-radius:26px;max-height:86vh}
 .m{--orange:#F2601F;max-width:520px;margin:0 auto;padding:0 20px calc(112px + env(safe-area-inset-bottom));min-height:100vh;font-size:17px;line-height:1.4}
 .m button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .m :focus-visible{outline:3px solid var(--blue);outline-offset:2px}
@@ -612,7 +623,6 @@ html.is-m #m{display:block}
 .beads{list-style:none;display:flex;justify-content:space-between;margin:22px 0 0;padding:0}
 .beads li{display:flex;flex-direction:column;align-items:center;gap:6px;width:28px;font-size:13px;font-weight:700}
 .beads i{width:22px;height:22px;border-radius:50%;border:2px solid #fff;box-sizing:border-box}
-.beads .off i{border-style:dashed}
 .beads .past i{background:#fff}
 .beads .now i{background:#FBF6E1;border-color:#FBF6E1;box-shadow:0 0 0 4px rgba(251,246,225,.4)}
 
@@ -647,7 +657,12 @@ html.is-m #m{display:block}
 
 .mrows{border-top:1px solid var(--hair)}
 .mrow{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:10px 0;border:0;border-bottom:1px solid var(--hair);background:none;text-align:left}
-.mrow .sw{width:10px;height:10px;border-radius:3px;flex:none}
+.st{display:inline-grid;place-items:center;flex:none;width:18px;height:18px;border-radius:50%;box-sizing:border-box;border:2px solid var(--c,var(--ink));color:var(--bg)}
+.st svg{width:11px;height:11px}
+.st-backlog{border-style:dashed}
+.st-doing{background:linear-gradient(90deg,var(--c,var(--ink)) 50%,transparent 50%)}
+.st-done{background:var(--c,var(--ink))}
+.mrow b.dn{color:var(--muted);text-decoration:line-through}
 .mrow b{flex:1;min-width:0;font-weight:600;line-height:1.25}
 .mrow small{flex:none;max-width:42%;text-align:right;font-size:15px;color:var(--muted)}
 
@@ -733,6 +748,17 @@ html.is-m #m{display:block}
 .s-meta{display:flex;align-items:center;gap:8px;min-height:32px;padding-right:52px;font-size:15px;font-weight:600;color:var(--muted)}
 .s-meta .sw{width:10px;height:10px;border-radius:3px}
 .s-due{font-weight:600}
+.seg4{display:grid;grid-template-columns:repeat(4,1fr);gap:2px;padding:4px;border-radius:16px;background:var(--soft)}
+.seg4 button{min-height:44px;border:0;border-radius:12px;background:none;padding:0 2px;font-size:15px;font-weight:600}
+.m .seg4 [aria-checked="true"]{background:var(--ink);color:var(--bg)}
+@media (max-width:359px){.seg4 button{font-size:13px}}
+.s-msg{min-height:20px;padding-top:8px;font-size:15px;color:var(--muted)}
+.s-hint{padding-top:8px;font-size:13px;color:var(--muted)}
+.s-stat{display:flex;align-items:center;gap:10px;font-weight:600}
+.passf label{display:block;padding-bottom:8px;color:var(--ink)}
+.passf div{display:flex;gap:8px}
+.passf input{flex:1;min-width:0;min-height:50px;box-sizing:border-box;border:1.5px solid var(--ink);border-radius:16px;padding:0 14px;background:var(--bg);color:var(--ink);font:inherit}
+.passf .btn{padding:0 20px}
 .s-note{font-size:13px;color:var(--muted);text-align:center}
 .s-ppl{display:flex;flex-wrap:wrap;gap:8px 16px;padding-top:8px}
 .s-ppl span{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:600}
@@ -760,11 +786,14 @@ html.is-m #m{display:block}
 .how-in .head{text-align:left;margin-bottom:12px}
 </style>
 
+<button class="mback" id="mback">Back to the board</button>
 <div class="m" id="m">
-  <header class="mtop"><img src="logo.png" alt="Elm"><button class="mwho" id="mwho" data-mact="who"></button></header>
+  <header class="mtop"><img src="logo.png" alt="Elm"><div><button class="linkbtn mleg" data-mact="legacy">Timeline view</button><button class="mwho" id="mwho" data-mact="who"></button></div></header>
+  <div class="mvs">
   <div class="mv on" id="mv-me"></div>
   <div class="mv" id="mv-team"></div>
   <div class="mv" id="mv-road"></div>
+  </div>
   <nav class="mtabs" aria-label="Sections">
     <button data-mtab="me" aria-current="page"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-2a2 2 0 0 0 0-4z"/><path d="M14.5 6.5v11" stroke-dasharray="2 2.6"/></svg>My week</button>
     <button data-mtab="team"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8.5" r="3"/><path d="M3.5 19a5.5 5.5 0 0 1 11 0"/><circle cx="17" cy="9.5" r="2.3"/><path d="M16.2 14.3a4.4 4.4 0 0 1 4.3 4.7"/></svg>Team</button>
@@ -780,10 +809,12 @@ html.is-m #m{display:block}
 
 <script>
 (function(){
-var mq=window.matchMedia("(max-width:640px)"),root=$("m"),M={who:null,tab:"me",sp:1,openP:{},just:null},ctx=null,lastFocus=null,asked=false;
+var root=$("m"),M={who:null,tab:"me",sp:1,openP:{},just:null,legacy:false},ctx=null,lastFocus=null,asked=false;
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v);}catch(e){}return null;}
 function js(k){try{return JSON.parse(ls(k)||"{}")||{};}catch(e){return {};}}
-var DONE=js("elm-done"),TICK=js("elm-ticks");
+var API=window.ELM_API||"";
+var ADMIN="Abdullah",SK=["backlog","todo","doing","done"],SL={backlog:"Backlog",todo:"To do",doing:"In progress",done:"Done"};
+var TICK=js("elm-ticks"),STAT=js("elm-stat"),PASS=ls("elm-pass")||"",pend=null;
 M.who=ls("elm-me");
 var LONG=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
 var CH=[{n:"Plan",m:"December",c:"var(--mustard)",s:1,e:3},{n:"Build",m:"January",c:"var(--orange)",s:4,e:7},{n:"Open",m:"February",c:"var(--green)",s:8,e:8}];
@@ -804,11 +835,15 @@ function inSp(n){return ITEMS.filter(function(x){return deliv(x,n);});}
 function names(){var s={};ITEMS.forEach(function(x){owners(x).forEach(function(p){s[p]=1;});});return Object.keys(s).sort();}
 function av(p,c){var h=0,i;for(i=0;i<p.length;i++)h=(h*31+p.charCodeAt(i))%997;var a=AVC[h%5];return '<i class="av'+(a[1]?" dk":"")+(c?" "+c:"")+'" style="background:'+a[0]+'" aria-hidden="true">'+esc(p.slice(0,2))+'</i>';}
 function chOf(n){return n<=3?0:n<=7?1:2;}
+function stat(x,n){var r=STAT[key(x,n)];return r&&SL[r.s]?r.s:(n>curSp()?"backlog":"todo");}
+function isDone(n){return function(x){return stat(x,n)==="done";};}
+function canEdit(x){return !!M.who&&(M.who===ADMIN||isMine(x));}
+function gl(s){return '<i class="st st-'+s+'" aria-hidden="true">'+(s==="done"?CHECK:"")+'</i>';}
 
-function tix(x,n){var d=dueDay(x,n),k=key(x,n),o=owners(x).filter(function(p){return p!==M.who;});
-  return '<button class="tix t-'+x.t+(DONE[k]?" done":"")+'" data-mi="'+x.i+'" data-mn="'+n+'"><span class="tix-main"><b>'+esc(deliv(x,n))+'</b><span>'+esc(x.p)+(o.length?", with "+esc(o.join(" and ")):"")+'</span>'+(x.pr===1?'<em>'+x.all+' tickets wait on this</em>':"")+'</span><span class="tix-stub"><small>'+dn(d)+'</small><b>'+new Date(d).getDate()+'</b><small>'+MONS[new Date(d).getMonth()]+'</small></span><span class="stamp">Done</span></button>';}
+function tix(x,n){var d=dueDay(x,n),s=stat(x,n),o=owners(x).filter(function(p){return p!==M.who;});
+  return '<button class="tix t-'+x.t+(s==="done"?" done":"")+'" data-mi="'+x.i+'" data-mn="'+n+'"><span class="tix-main"><b>'+esc(deliv(x,n))+'</b><span>'+esc(x.p)+(o.length?", with "+esc(o.join(" and ")):"")+'</span>'+(s==="doing"?"<em>In progress</em>":s==="backlog"?"<em>Backlog</em>":"")+(x.pr===1&&s!=="done"?'<em>'+x.all+' tickets wait on this</em>':"")+'</span><span class="tix-stub"><small>'+dn(d)+'</small><b>'+new Date(d).getDate()+'</b><small>'+MONS[new Date(d).getMonth()]+'</small></span><span class="stamp">Done</span></button>';}
 function row(x,n,showWho){var d=dueDay(x,n);
-  return '<button class="mrow t-'+x.t+'" data-mi="'+x.i+'" data-mn="'+n+'"><i class="sw" style="background:var(--c)"></i><b>'+esc(deliv(x,n))+'</b><small>'+(showWho?(x.o?esc(x.o):"No owner yet"):dn(d)+" "+new Date(d).getDate())+'</small></button>';}
+  return '<button class="mrow t-'+x.t+'" data-mi="'+x.i+'" data-mn="'+n+'">'+gl(stat(x,n))+'<b'+(stat(x,n)==="done"?' class="dn"':"")+'>'+esc(deliv(x,n))+'</b><small>'+(showWho?(x.o?esc(x.o):"No owner yet"):dn(d)+" "+new Date(d).getDate())+'</small></button>';}
 
 function drawTop(){$("mwho").innerHTML=M.who?av(M.who):"Pick your name";$("mwho").setAttribute("aria-label",M.who?"You are "+M.who+". Change":"Pick your name");}
 
@@ -816,12 +851,12 @@ function drawMe(){var n=curSp(),raw=rawSp(),a=S0+(n-1)*7*DAY,left=Math.round((a+
   h+='<h1 class="mh1">'+(M.who?"Hi "+esc(M.who):"This week")+'</h1><p class="msub">'+LONG[new Date().getDay()]+", "+fmt(t0())+'</p>';
   var head=raw<1?"Starts "+dn(S0)+", "+fmt(S0):raw>8?"Roadmap complete":left===0?"Last day":left===1?"1 day left":left+" days left";
   h+='<button class="mweek" data-mstop="'+n+'" aria-label="'+head+'. Sprint '+n+' of 8. Open the sprint goal"><h2>'+head+'</h2><p>Sprint '+n+' of 8. '+esc(SPRINTS[n-1].f)+'.</p><ol class="beads" aria-hidden="true">';
-  for(i=0;i<7;i++){t=a+i*DAY;d=new Date(t).getDay();c=(raw>8||t<t0())?"past":t===t0()?"now":"";if(d===5||d===6)c+=" off";h+='<li class="'+c+'"><i></i>'+DOW[d].charAt(0)+'</li>';}
+  for(i=0;i<7;i++){t=a+i*DAY;d=new Date(t).getDay();c=(raw>8||t<t0())?"past":t===t0()?"now":"";h+='<li class="'+c+'"><i></i>'+DOW[d].charAt(0)+'</li>';}
   h+='</ol></button>';
   if(M.who){
-    var mine=inSp(n).filter(isMine).sort(byDue(n)),done=mine.filter(function(x){return DONE[key(x,n)];}).length;
+    var mine=inSp(n).filter(isMine).sort(byDue(n)),done=mine.filter(isDone(n)).length;
     if(mine.length){
-      h+='<div class="mhd"><h2>'+(done===mine.length?"All delivered":"Yours this week")+'</h2><span>'+done+" of "+mine.length+' delivered</span></div><div class="mprog" aria-hidden="true">'+mine.map(function(x){return '<i class="'+(DONE[key(x,n)]?"on":"")+'"></i>';}).join("")+'</div><div class="mtix">'+mine.map(function(x){return tix(x,n);}).join("")+'</div>';
+      h+='<div class="mhd"><h2>'+(done===mine.length?"All done":"Yours this week")+'</h2><span>'+done+" of "+mine.length+' done</span></div><div class="mprog" aria-hidden="true">'+mine.map(function(x){return '<i class="'+(stat(x,n)==="done"?"on":"")+'"></i>';}).join("")+'</div><div class="mtix">'+mine.map(function(x){return tix(x,n);}).join("")+'</div>';
     }else{
       var nx=null;for(k=n+1;k<=8&&!nx;k++){inSp(k).filter(isMine).slice(0,1).forEach(function(x){nx=[x,k];});}
       h+='<div class="mempty"><b>Nothing due from you this week.</b><span>'+(nx?"Your next one is in sprint "+nx[1]+": "+esc(deliv(nx[0],nx[1]))+".":"You have no tickets in the plan yet.")+'</span></div>';
@@ -832,7 +867,7 @@ function drawMe(){var n=curSp(),raw=rawSp(),a=S0+(n-1)*7*DAY,left=Math.round((a+
     h+='<button class="mcard" data-mact="who"><span><b>Whose week is it?</b><span>Pick your name to see what is yours.</span></span>'+CHEV+'</button>';
   }
   var all=inSp(n),ppl={};all.forEach(function(x){owners(x).forEach(function(p){ppl[p]=1;});});var pn=Object.keys(ppl);
-  h+='<button class="mcard" data-mtab="team"><span class="stack">'+pn.slice(0,3).map(function(p){return av(p);}).join("")+'</span><span><b>'+all.length+' things due this week</b><span>'+pn.length+' people are on them</span></span>'+CHEV+'</button>';
+  h+='<button class="mcard" data-mtab="team"><span class="stack">'+pn.slice(0,3).map(function(p){return av(p);}).join("")+'</span><span><b>'+all.length+' things due this week</b><span>'+all.filter(isDone(n)).length+' done, '+all.filter(function(x){return stat(x,n)==="doing";}).length+' in progress</span></span>'+CHEV+'</button>';
   h+='<button class="mroad" data-mtab="road"><b>Week '+n+' of 8</b><span>'+CH[chOf(n)].n+' chapter. '+(n<8?(8-n)+(8-n===1?" more week":" more weeks")+" until Arqam Space is ready to open.":"The final week.")+'</span><span class="track" aria-hidden="true">';
   for(k=1;k<=8;k++)h+='<i class="'+(k<n?"past":k===n?"now":"")+'"></i>';
   $("mv-me").innerHTML=h+'</span></button>';
@@ -843,7 +878,7 @@ function drawTeam(){var n=M.sp,by={},order=[],h;
   order.sort(function(a,b){return (a===M.who?-1:b===M.who?1:0)||(a===""?1:b===""?-1:0)||by[b].length-by[a].length||(a<b?-1:1);});
   h='<h1 class="mh1">The team</h1><div class="mstep"><button data-mstep="'+(n-1)+'" aria-label="Previous sprint"'+(n===1?" disabled":"")+'><span class="flip">'+CHEV+'</span></button><div><b>Sprint '+n+'</b><span>'+range(n)+(n===curSp()?", this week":"")+'</span></div><button data-mstep="'+(n+1)+'" aria-label="Next sprint"'+(n===8?" disabled":"")+'>'+CHEV+'</button></div><p class="mgoal">'+esc(SPRINTS[n-1].g)+'</p><div class="mppl">';
   order.forEach(function(p){var open=M.openP[p]!==undefined?M.openP[p]:p===M.who;
-    h+='<div class="mp'+(open?" open":"")+'"><button class="mp-h" data-mp="'+esc(p)+'" aria-expanded="'+open+'">'+(p?av(p):'<i class="av unk" aria-hidden="true">?</i>')+'<b>'+(p?esc(p)+(p===M.who?" (you)":""):"No owner yet")+'</b><span>'+by[p].length+' due</span>'+CHEV+'</button><div class="mp-b">'+by[p].sort(byDue(n)).map(function(x){return row(x,n);}).join("")+'</div></div>';});
+    h+='<div class="mp'+(open?" open":"")+'"><button class="mp-h" data-mp="'+esc(p)+'" aria-expanded="'+open+'">'+(p?av(p):'<i class="av unk" aria-hidden="true">?</i>')+'<b>'+(p?esc(p)+(p===M.who?" (you)":""):"No owner yet")+'</b><span>'+by[p].filter(isDone(n)).length+' of '+by[p].length+' done</span>'+CHEV+'</button><div class="mp-b">'+by[p].sort(byDue(n)).map(function(x){return row(x,n);}).join("")+'</div></div>';});
   $("mv-team").innerHTML=h+'</div>';
 }
 
@@ -854,11 +889,31 @@ function drawRoad(){var raw=rawSp(),h='<h1 class="mh1">The road to opening</h1><
   $("mv-road").innerHTML=h+'<div class="dest"><i class="dot">'+FLAG+'</i><span><b>Doors open</b><small>No date is set yet. The sooner we finish, the sooner we open.</small></span></div><button class="mcard" data-mact="how"><span><b>How we work</b><span>How tickets, owners and sprints fit together.</span></span>'+CHEV+'</button>';
 }
 
-function draw(){drawTop();if(M.tab==="me")drawMe();else if(M.tab==="team")drawTeam();else drawRoad();}
-function tab(t){M.tab=t;["me","team","road"].forEach(function(k){$("mv-"+k).classList.toggle("on",k===t);});
+function draw(){drawTop();if(wide()){drawMe();drawTeam();drawRoad();}else if(M.tab==="me")drawMe();else if(M.tab==="team")drawTeam();else drawRoad();}
+function tab(t){if(wide()){draw();return;}M.tab=t;["me","team","road"].forEach(function(k){$("mv-"+k).classList.toggle("on",k===t);});
   [].forEach.call(root.querySelectorAll(".mtabs button"),function(b){if(b.dataset.mtab===t)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current");});
   draw();window.scrollTo(0,0);}
-
+function redraw(){var keep=ctx;draw();ctx=keep;}
+function say(t){var el=$("s-msg");if(el)el.textContent=t;}
+function paint(s){[].forEach.call($("msheet-b").querySelectorAll("[data-mset]"),function(b){b.setAttribute("aria-checked",b.dataset.mset===s);});}
+function keepStat(){ls("elm-stat",JSON.stringify(STAT));}
+function merge(st){if(!st)return;STAT=st;keepStat();redraw();}
+function post(o){return fetch(API,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(o)}).then(function(r){return r.json();});}
+function pull(){if(!API)return;fetch(API).then(function(r){return r.json();}).then(function(r){if(r&&r.ok)merge(r.statuses);}).catch(function(){});}
+function askPass(x,n,s,err){var el=$("s-msg");if(!el)return;pend={x:x,n:n,s:s};
+  el.innerHTML='<form class="passf" id="s-pass"><label for="s-pw">'+(err||"Enter the team passcode once, so your changes save for everyone.")+'</label><div><input id="s-pw" type="password" autocomplete="off" required><button class="btn">Save</button></div></form>';$("s-pw").focus();}
+function setStatus(x,n,s){
+  if(API&&!PASS){askPass(x,n,s);return;}
+  var k=key(x,n),prev=STAT[k];
+  function back(t){if(prev)STAT[k]=prev;else delete STAT[k];keepStat();M.just=null;redraw();paint(stat(x,n));say(t);}
+  STAT[k]={s:s,by:M.who,at:new Date().toISOString()};keepStat();M.just=s==="done"?k:null;redraw();paint(s);
+  if(!API){say("Saved on this device only. Sharing with the team is not switched on yet.");return;}
+  say("Saving");
+  post({key:k,status:s,who:M.who,title:deliv(x,n),pass:PASS}).then(function(r){
+    if(r&&r.ok){STAT=r.statuses||STAT;keepStat();redraw();paint(stat(x,n));say("Saved for the team.");}
+    else if(r&&r.error==="pass"){PASS="";ls("elm-pass","");back("");askPass(x,n,s,"That passcode did not match. Try again.");}
+    else back(r&&r.error==="nopass"?"Could not save. The team passcode has not been set up yet.":"Could not save. Try again.");
+  }).catch(function(){back("Could not save. Check your connection and try again.");});}
 function openSheet(body,foot,c){ctx=c||null;if($("msheet").hidden)lastFocus=document.activeElement;$("msheet-b").innerHTML=body;$("msheet-f").innerHTML=foot||"";$("msheet-f").hidden=!foot;
   var was=$("msheet").hidden;$("msheet").hidden=false;document.documentElement.style.overflow="hidden";$("msheet-b").scrollTop=0;$("msheet-c").focus();
   if(was){try{history.pushState({ms:1},"");}catch(e){}}}
@@ -867,15 +922,18 @@ function closeSheet(fromPop){if($("msheet").hidden)return;$("msheet").hidden=tru
   if(lastFocus&&document.contains(lastFocus))lastFocus.focus();
   if(!fromPop){try{if(history.state&&history.state.ms)history.back();}catch(e){}}}
 
-function sheetTix(x,n){var d=dueDay(x,n),mine=isMine(x),k=key(x,n),tk=TICK[x.id||x.n]||{},nd=Object.keys(tk).length,q,t;
+function sheetTix(x,n){var d=dueDay(x,n),mine=isMine(x),k=key(x,n),tk=TICK[x.id||x.n]||{},nd=Object.keys(tk).length,s=stat(x,n),r=STAT[k],q,t;
   var h='<div class="t-'+x.t+'"><p class="s-meta"><i class="sw" style="background:var(--c)"></i>'+TEAMS[x.t]+", "+esc(x.p)+'</p><h2>'+esc(deliv(x,n))+'</h2><p class="s-due">'+due(d)+'</p>';
   h+='<div class="s-ppl">'+(x.o?owners(x).map(function(p){return '<span>'+av(p)+esc(p)+(p===M.who?" (you)":"")+'</span>';}).join(""):"<span>No owner yet</span>")+'</div>';
+  h+='<h3>Status'+(r&&r.by?' <span>Set by '+esc(r.by)+', '+fmt(new Date(r.at).getTime())+'</span>':"")+'</h3>';
+  if(canEdit(x))h+='<div class="seg4" role="radiogroup" aria-label="Status">'+SK.map(function(q){return '<button role="radio" aria-checked="'+(q===s)+'" data-mset="'+q+'">'+SL[q]+'</button>';}).join("")+'</div><div class="s-msg" id="s-msg" role="status"></div>';
+  else h+='<p class="s-stat">'+gl(s)+SL[s]+'</p>';
   h+='<h3>Part of'+(x.id?" "+x.id:"")+'</h3><p><b>'+esc(x.n)+'</b></p>'+(DESC[x.n]?'<p>'+esc(DESC[x.n])+'</p>':"");
-  h+='<h3>Steps <span id="s-cnt">'+(mine?nd+" of "+x.subs.length+" ticked":"")+'</span></h3><ul class="mlist">'+x.subs.map(function(s,i){return mine?'<li><button role="checkbox" aria-checked="'+!!tk[i]+'" data-mtick="'+i+'"><i class="box">'+CHECK+'</i><span>'+esc(s)+'</span></button></li>':'<li><div><i class="bul"></i><span>'+esc(s)+'</span></div></li>';}).join("")+'</ul>';
+  h+='<h3>Steps <span id="s-cnt">'+(mine?nd+" of "+x.subs.length+" ticked":"")+'</span></h3><ul class="mlist">'+x.subs.map(function(s,i){return mine?'<li><button role="checkbox" aria-checked="'+!!tk[i]+'" data-mtick="'+i+'"><i class="box">'+CHECK+'</i><span>'+esc(s)+'</span></button></li>':'<li><div><i class="bul"></i><span>'+esc(s)+'</span></div></li>';}).join("")+'</ul>'+(mine?'<p class="s-hint">Step ticks are your own notes, kept on this phone.</p>':"");
   if(x.s!==x.e){h+='<h3>Across sprints</h3><ol class="across">';for(q=x.s;q<=x.e;q++){t=deliv(x,q);if(t)h+='<li class="'+(q===n?"cur":"")+'"><small>Sprint '+q+", "+fmt(dueDay(x,q))+'</small><span>'+esc(t)+'</span></li>';}h+='</ol>';}
   if(x.waits.length)h+='<h3>Waits for</h3><p>'+esc(x.waits.map(function(b){return b.n;}).join(", "))+'</p>';
   if(x.blocks.length)h+='<h3>Unblocks</h3><p>'+esc(x.blocks.map(function(b){return b.n;}).join(", "))+'</p>';
-  var f=(mine?'<button class="btn" id="s-done" aria-pressed="'+!!DONE[k]+'">'+(DONE[k]?CHECK+" Delivered":"Mark as delivered")+'</button>':"")+(x.id?'<a class="btn ghost" href="https://linear.app/elmjor/issue/'+x.id+'" target="_blank" rel="noopener">Open '+x.id+' in Linear</a>':"")+(mine?'<p class="s-note">Your ticks stay on this phone. Mark it done in Linear too.</p>':"");
+  var f=x.id?'<a class="btn ghost" href="https://linear.app/elmjor/issue/'+x.id+'" target="_blank" rel="noopener">Open '+x.id+' in Linear</a>':"";
   openSheet(h+'</div>',f,{x:x,n:n});}
 function sheetSprint(k){var all=inSp(k),h='<p class="s-meta">'+range(k)+'</p><h2>Sprint '+k+": "+esc(SPRINTS[k-1].f)+'</h2><p>'+esc(SPRINTS[k-1].g)+'</p>';
   ["elm","arq"].forEach(function(t){var l=all.filter(function(x){return x.t===t;});if(l.length)h+='<h3>'+TEAMS[t]+' <span>'+l.length+' to deliver</span></h3><div class="mrows">'+l.map(function(x){return row(x,k,1);}).join("")+'</div>';});
@@ -901,18 +959,25 @@ root.addEventListener("click",function(e){
   else if(d.mch){sheetCh(+d.mch);}
   else if(d.mteam){M.sp=+d.mteam;closeSheet();tab("team");}
   else if(d.mtick!==undefined&&ctx){k=ctx.x.id||ctx.x.n;tk=TICK[k]=TICK[k]||{};on=!tk[d.mtick];if(on)tk[d.mtick]=1;else delete tk[d.mtick];ls("elm-ticks",JSON.stringify(TICK));b.setAttribute("aria-checked",on);$("s-cnt").textContent=Object.keys(tk).length+" of "+ctx.x.subs.length+" ticked";}
-  else if(b.id==="s-done"&&ctx){k=key(ctx.x,ctx.n);on=!DONE[k];if(on)DONE[k]=1;else delete DONE[k];ls("elm-done",JSON.stringify(DONE));b.setAttribute("aria-pressed",on);b.innerHTML=on?CHECK+" Delivered":"Mark as delivered";var keep=ctx;M.just=on?k:null;draw();ctx=keep;}
+  else if(d.mset&&ctx){setStatus(ctx.x,ctx.n,d.mset);}
+  else if(d.mact==="legacy"){M.legacy=true;apply();}
   else if(d.mi!==undefined){sheetTix(ITEMS[+d.mi],+d.mn);}
 });
 document.addEventListener("keydown",function(e){if(e.key==="Escape")closeSheet();});
 window.addEventListener("popstate",function(){closeSheet(true);});
+root.addEventListener("submit",function(e){if(e.target.id!=="s-pass")return;e.preventDefault();PASS=$("s-pw").value;ls("elm-pass",PASS);var p=pend;pend=null;say("");if(p)setStatus(p.x,p.n,p.s);});
+document.addEventListener("visibilitychange",function(){if(!document.hidden)pull();});
+setInterval(function(){if(!document.hidden)pull();},60000);
 var sy=null;
 $("msheet-g").addEventListener("touchstart",function(e){sy=e.touches[0].clientY;},{passive:true});
 $("msheet-g").addEventListener("touchend",function(e){if(sy!==null&&e.changedTouches[0].clientY-sy>40)closeSheet();sy=null;},{passive:true});
 
-function apply(){var on=mq.matches;document.documentElement.classList.toggle("is-m",on);if(!on){closeSheet();return;}M.sp=curSp();draw();if(M.who===null&&!asked){asked=true;sheetWho();}}
-if(mq.addEventListener)mq.addEventListener("change",apply);else mq.addListener(apply);
-apply();
+function wide(){return mqW.matches&&!M.legacy;}
+function apply(){var H=document.documentElement;H.classList.toggle("is-m",!M.legacy);H.classList.toggle("is-wide",wide());if(M.legacy){closeSheet();return;}draw();if(M.who===null&&!asked){asked=true;sheetWho();}}
+var mqW=window.matchMedia("(min-width:900px)");M.sp=curSp();
+if(mqW.addEventListener)mqW.addEventListener("change",apply);else mqW.addListener(apply);
+$("mback").addEventListener("click",function(){M.legacy=false;apply();window.scrollTo(0,0);});
+apply();pull();
 })();
 </script>
 
