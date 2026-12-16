@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <title>Elm and Arqam Space roadmap</title>
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -600,7 +600,12 @@ html.is-m #m{display:block}
 #mv-me.on{display:flex;flex-direction:column}
 .me-a,.me-b{display:contents}
 .mweek{order:1}.me-b>*{order:2}.me-a>.mcard,.me-a>.mroad{order:3}
-.mgate{position:fixed;inset:0;z-index:40;display:grid;place-items:center;overflow:auto;padding:24px 20px;background:var(--bg)}
+.mgate{position:fixed;inset:0;z-index:40;display:grid;place-items:start center;overflow:auto;-webkit-overflow-scrolling:touch;padding:max(40px,9vh) 20px 40vh;background:var(--bg)}
+html.is-wide .mgate{place-items:center;padding:24px 20px}
+.mgate-in{animation:mview .2s cubic-bezier(.16,1,.3,1)}
+.mgate .passf div{flex-direction:column}
+.mgate .passf .btn{min-height:50px}
+html.is-wide .mgate .passf div{flex-direction:row}
 .mgate[hidden]{display:none}
 .mgate-in{width:100%;max-width:440px}
 .mgate img{height:34px;width:auto;margin-bottom:28px}
@@ -792,6 +797,14 @@ html.is-wide .msheet-b{flex:1}
 /* sheet */
 .msheet{position:fixed;inset:0;z-index:30;display:flex;align-items:flex-end;justify-content:center;background:rgba(42,35,32,.45)}
 .msheet[hidden],.msheet-f[hidden]{display:none}
+.msheet{animation:mfin .2s ease-out}
+@keyframes mfin{from{opacity:0}to{opacity:1}}
+.msheet.out{animation:mfout .15s cubic-bezier(.7,0,.84,0) forwards}
+.msheet.out .msheet-c{animation:mdown .15s cubic-bezier(.7,0,.84,0) forwards}
+@keyframes mfout{to{opacity:0}}
+@keyframes mdown{to{transform:translateY(24px)}}
+@keyframes mright{to{transform:translateX(24px)}}
+html.is-wide .msheet.out .msheet-c{animation-name:mright}
 .msheet-c{position:relative;display:flex;flex-direction:column;width:100%;max-width:520px;max-height:92vh;max-height:92dvh;border-radius:26px 26px 0 0;background:var(--bg);animation:mup .2s cubic-bezier(.16,1,.3,1)}
 @keyframes mup{from{transform:translateY(24px);opacity:0}to{transform:none;opacity:1}}
 .msheet-c:focus{outline:none}
@@ -983,9 +996,10 @@ function setStatus(x,n,s){
     else back("Could not save. Try again.");
   }).catch(function(){back("Could not save. Check your connection and try again.");});}
 function openSheet(body,foot,c){ctx=c||null;if($("msheet").hidden)lastFocus=document.activeElement;$("msheet-b").innerHTML=body;$("msheet-f").innerHTML=foot||"";$("msheet-f").hidden=!foot;
-  var was=$("msheet").hidden;$("msheet").hidden=false;document.documentElement.style.overflow="hidden";$("msheet-b").scrollTop=0;$("msheet-c").focus();
+  clearTimeout(outT);$("msheet").classList.remove("out");var was=$("msheet").hidden;$("msheet").hidden=false;document.documentElement.style.overflow="hidden";$("msheet-b").scrollTop=0;$("msheet-c").focus();
   if(was){try{history.pushState({ms:1},"");}catch(e){}}}
-function closeSheet(fromPop){if($("msheet").hidden)return;$("msheet").hidden=true;document.documentElement.style.overflow="";ctx=null;
+var outT=0;
+function closeSheet(fromPop){if($("msheet").hidden||$("msheet").classList.contains("out"))return;$("msheet").classList.add("out");clearTimeout(outT);outT=setTimeout(function(){$("msheet").hidden=true;$("msheet").classList.remove("out");},160);document.documentElement.style.overflow="";ctx=null;
   if(M.just){[].forEach.call(root.querySelectorAll(".tix"),function(el){var x=ITEMS[+el.dataset.mi];if(key(x,+el.dataset.mn)===M.just)el.classList.add("just");});M.just=null;}
   if(lastFocus&&document.contains(lastFocus))lastFocus.focus();
   if(!fromPop){try{if(history.state&&history.state.ms)history.back();}catch(e){}}}
@@ -1011,11 +1025,11 @@ function sheetCh(ci){var ph=document.querySelectorAll(".ph")[ci],h='<p class="s-
   openSheet(h);}
 function sheetWho(){openSheet('<h2>You are '+esc(M.who||"signed in")+'</h2><p>Signed in on this device. Sign out if someone else will use it.</p>','<button class="btn ghost" data-mact="out">Sign out</button>');}
 function gate(step,err){var g=$("mgate"),h='<div class="mgate-in"><img src="logo.png" alt="Elm">';
-  if(step==="email")h+='<h1>Team only. No tourists.</h1><p>This is where Elm and Arqam Space get built. Type your email and we will send you a code.</p><form class="passf" id="g-form" data-step="email"><label for="g-in">'+(err||"Your email")+'</label><div><input id="g-in" type="email" inputmode="email" autocomplete="email" autocapitalize="off" required value="'+esc(gEmail)+'"><button class="btn" id="g-go">Send code</button></div></form><button class="linkbtn" data-mact="nosy">I am just looking</button>';
-  else if(step==="code")h+='<p class="gar" lang="ar" dir="rtl">جاهز تبلّش؟</p><h1>Check your inbox.</h1><p>We sent a 6-digit code to '+esc(gEmail)+'. It works for 10 minutes.</p><form class="passf" id="g-form" data-step="code"><label for="g-in">'+(err||"Your code")+'</label><div><input id="g-in" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]*" maxlength="6" required><button class="btn" id="g-go">Come in</button></div></form><button class="linkbtn" data-mact="gcode">Use a different email</button>';
+  if(step==="email")h+='<h1>Team only. No tourists.</h1><p>This is where Elm and Arqam Space get built. Type your email and we will send you a code.</p><form class="passf" id="g-form" data-step="email"><label for="g-in">'+(err||"Your email")+'</label><div><input id="g-in" type="email" inputmode="email" autocomplete="email" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="send" required value="'+esc(gEmail)+'"><button class="btn" id="g-go">Send code</button></div></form><button class="linkbtn" data-mact="nosy">I am just looking</button>';
+  else if(step==="code")h+='<p class="gar" lang="ar" dir="rtl">جاهز تبلّش؟</p><h1>Check your inbox.</h1><p>We sent a 6-digit code to '+esc(gEmail)+'. It works for 10 minutes.</p><form class="passf" id="g-form" data-step="code"><label for="g-in">'+(err||"Your code")+'</label><div><input id="g-in" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]*" maxlength="6" enterkeyhint="go" required><button class="btn" id="g-go">Come in</button></div></form><button class="linkbtn" data-mact="gcode">Use a different email</button>';
   else if(err==="unknown")h+='<h1>Hmm. You are not on the list.</h1><p>That email is not on the team list. If it should be, ask Abdullah to add you. Nicely.</p><button class="btn" data-mact="gcode">Try another email</button>';
   else h+='<h1>Just looking? This is not a museum.</h1><p>Nothing to see here. The plan is for the people building it. If that is you, come in with your email.</p><button class="btn" data-mact="gcode">Fine, I am on the team</button>';
-  g.innerHTML=h+'</div>';g.hidden=false;document.documentElement.style.overflow="hidden";if($("g-in"))$("g-in").focus();}
+  g.innerHTML=h+'</div>';g.hidden=false;g.scrollTop=0;document.documentElement.style.overflow="hidden";var f=$("g-in");if(f){f.addEventListener("focus",function(){setTimeout(function(){try{f.scrollIntoView({block:"center",behavior:"smooth"});}catch(e){}},300);});if(step==="code"||window.matchMedia("(hover:hover)").matches)f.focus();}}
 function ungate(){$("mgate").hidden=true;if($("msheet").hidden)document.documentElement.style.overflow="";}
 function signOut(){TOK="";ls("elm-tok","");IN=false;closeSheet();gate("email");}
 function tryGate(step,v){var b=$("g-go");b.textContent="One second";b.disabled=true;
