@@ -108,7 +108,7 @@ footer{padding:96px 0 60px;text-align:center;font-size:14px;color:var(--muted)}
 .lg i{display:inline-block;width:26px;height:12px;border-radius:4px}
 .note{font-size:14px;color:var(--muted);text-align:center;margin:16px auto 0;max-width:640px}
 </style>
-  <section>
+  <section class="gantt">
     <div class="head"><h2>What happens when</h2><p>One row per project. Each bar is a parent ticket, stretched over the sprints it runs in. Tap a bar to see its tasks.</p></div>
     <div class="filters"><div class="seg" id="teamseg">
       <button data-t="all" aria-pressed="true">Both teams</button><button data-t="elm" aria-pressed="false">Elm</button><button data-t="arq" aria-pressed="false">Arqam Space</button>
@@ -224,10 +224,10 @@ footer{padding:96px 0 60px;text-align:center;font-size:14px;color:var(--muted)}
   <div class="goal" style="margin-top:24px"><small>Sprint goal</small><h3 id="sp-goal"></h3></div>
 
   <section>
-    <div class="head"><h2>What we deliver this sprint</h2><p>One row per project, one column per day. Each bar is one thing to deliver this week and ends on the day it is due. Tap a bar to see the ticket it belongs to.</p></div>
-    <div class="filters" style="flex-direction:column;align-items:center;gap:10px"><div class="seg" id="whoseg" aria-label="Show one person's work"></div></div>
+    <div class="head"><h2>What we deliver this sprint</h2><p><span class="wide">One row per project, one column per day. Each bar is one thing to deliver this week and ends on the day it is due. Tap a bar to see the ticket it belongs to.</span><span class="narrow">Grouped by project. Each card is one thing to deliver this week, with its owner and due day. Tap a card to see its ticket.</span></p></div>
+    <div class="filters whobar" style="flex-direction:column;align-items:center;gap:10px"><div class="seg" id="whoseg" aria-label="Show one person's work"></div></div>
     <div class="bscroll"><div class="cal" id="cal"></div></div>
-    <p class="note">Shaded columns are the weekend, Friday and Saturday. Pick a name above to see one person's deliverables. The ticket under each one can run over several sprints. Red is Elm, blue is Arqam Space, and a solid edge means urgent.</p>
+    <p class="note"><span class="wide">Shaded columns are the weekend, Friday and Saturday. </span>Pick a name above to see one person's deliverables. The ticket under each one can run over several sprints. Red is Elm, blue is Arqam Space, and a solid edge means urgent.</p>
   </section>
 
   <footer>Owners are added as the team is confirmed.</footer>
@@ -316,6 +316,66 @@ footer{padding:96px 0 60px;text-align:center;font-size:14px;color:var(--muted)}
 .plink{display:inline-block;margin-top:20px;font-size:15px;font-weight:700;color:var(--bg);background:var(--ink);border-radius:999px;padding:10px 18px;text-decoration:none}
 .plater{margin:16px 0 0;font-size:14px;color:var(--muted)}
 </style>
+<style>
+.narrow{display:none}
+/* Phones: one column, thumb-sized targets, no sideways scrolling */
+@media (max-width:720px){
+body{padding:0 16px;font-size:16px}
+.seg{scroll-snap-type:x proximity}
+.seg button{min-height:44px;padding:10px 16px;scroll-snap-align:center}
+.filters{margin-left:-16px;margin-right:-16px;padding:0 16px}
+.wide{display:none}.narrow{display:inline}
+body{padding-bottom:calc(92px + env(safe-area-inset-bottom))}
+.nav{position:fixed;top:auto;bottom:calc(14px + env(safe-area-inset-bottom));left:0;right:0;margin:0;padding:0 16px;background:none;border:0;backdrop-filter:none;-webkit-backdrop-filter:none;pointer-events:none}
+.nav .seg{pointer-events:auto;background:color-mix(in srgb,var(--soft) 92%,transparent);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:0 8px 30px rgba(42,35,32,.18),0 0 0 1px var(--hair)}
+.nav .seg button{padding:10px 18px}
+.whobar{position:sticky;top:max(8px,env(safe-area-inset-top));z-index:6;align-items:stretch!important}
+.whobar .seg{box-shadow:0 6px 20px rgba(42,35,32,.1),0 0 0 1px var(--hair)}
+.hero{padding-top:40px}
+.hero img{height:36px}
+.hero h1{margin:16px 0 12px}
+section{padding-top:60px}
+.head{text-align:left;margin-bottom:20px}
+.head p{margin-left:0}
+.goal{text-align:left;padding:20px;border-radius:18px;margin-top:24px}
+.gantt{display:none}
+.phases{gap:38px 0}
+.phtop h3{font-size:34px}
+.steps{grid-template-columns:1fr;gap:0;border-top:1px solid var(--hair)}
+.step{display:grid;grid-template-columns:1fr auto;align-items:baseline;gap:2px 12px;border:0;border-bottom:1px solid var(--hair);border-radius:0;padding:14px 2px;min-height:44px}
+.step b{grid-column:1;grid-row:1;font-size:20px}
+.step small{grid-column:2;grid-row:1}
+.step span{grid-column:1/-1;grid-row:2}
+.pjs{grid-template-columns:1fr}
+.pj{padding:16px 18px}
+.rowbtn{flex-wrap:wrap;gap:6px;padding:12px 0;min-height:44px;font-size:16px}
+.rowbtn span:first-child{flex:1 1 100%}
+.bscroll{overflow:visible}
+.cal{min-width:0;border-top:0}
+.chead{display:none}
+.crow{grid-template-columns:1fr;border-bottom:0}
+.cname{padding:18px 0 8px;font-size:14px;color:var(--muted)}
+.ctrack{display:flex;flex-direction:column;gap:8px;padding:0;background:none}
+.cbar{grid-column:auto!important;margin:0;padding:14px;border-radius:14px;gap:4px}
+.cbar.u{padding-left:18px}
+.cbar b{white-space:normal;font-size:16px}
+.cbar span{white-space:normal;font-size:13px}
+.cbar .who{margin-top:8px}
+.cbar .who em{margin-left:auto}
+.cbar,.step,.rowbtn{transition:transform .12s ease}.cbar:active,.step:active{transform:scale(.98)}
+.pop{align-items:flex-end;padding:0}
+.pcard{width:100%;max-height:92vh;max-height:92dvh;border-radius:24px 24px 0 0;padding:26px 20px calc(20px + env(safe-area-inset-bottom));overscroll-behavior:contain;animation:sheet .22s ease-out}
+.pcard:before{content:"";position:absolute;top:8px;left:50%;width:40px;height:4px;margin-left:-20px;border-radius:2px;background:var(--hair)}
+.pclose{top:14px;right:12px;width:44px;height:44px}
+.pmeta{padding-right:52px}
+.pcard h3{font-size:23px}
+.pdesc{font-size:16px}
+.plist li{align-items:flex-start;font-size:16px}
+.plist li small{width:auto;min-width:78px;padding-top:2px}
+.plink{display:block;text-align:center;position:sticky;bottom:0;box-shadow:0 0 0 12px var(--bg)}
+}
+@keyframes sheet{from{transform:translateY(24px);opacity:.6}to{transform:none;opacity:1}}
+</style>
 <div class="pop" id="pop" hidden><div class="pcard" role="dialog" aria-modal="true" aria-labelledby="ptitle">
   <button class="pclose" id="pclose" aria-label="Close">×</button>
   <div class="pmeta" id="pmeta"></div>
@@ -402,6 +462,7 @@ function fmt(t){var d=new Date(t);return MONS[d.getMonth()]+" "+d.getDate();}
 var MONS=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"],DOW=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
 var MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
 var team="all",cur="roadmap",who="all",curSprint=1;
+try{who=localStorage.getItem("elm-who")||"all";}catch(e){}
 function $(id){return document.getElementById(id);}
 function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;");}
 function range(a,b){return SPD[a-1][0]+" to "+SPD[(b||a)-1][1];}
@@ -482,6 +543,8 @@ function drawSprint(n){
   $("sp-dates").textContent=range(n)+". "+SPRINTS[n-1].f+".";
   $("sp-goal").textContent=SPRINTS[n-1].g;
   drawCal(n);
+  ['whoseg'].forEach(function(id){var o=$(id).querySelector('[aria-pressed="true"]');if(o)$(id).scrollLeft=o.offsetLeft-($(id).clientWidth-o.offsetWidth)/2;});
+  var on=$("spseg").querySelector('[aria-pressed="true"]');if(on)$("spseg").scrollLeft=on.offsetLeft-($("spseg").clientWidth-on.offsetWidth)/2;
 }
 function openPop(i,n){
   var x=ITEMS[i],dl="";for(var k=x.s;k<=x.e;k++){var t=deliv(x,k);if(t)dl+='<li class="'+(k===n?"cur":"")+'"><small>Sprint '+k+", "+fmt(dueDay(x,k))+'</small>'+esc(t)+'</li>';}
@@ -492,9 +555,9 @@ function openPop(i,n){
   $("pwhen").innerHTML='<span class="powners"><small>Owner</small>'+(x.o?x.o.split(", "):["No owner yet"]).map(function(nm){return "<i>"+esc(nm)+"</i>";}).join("")+'</span><span>'+(x.id?x.id+", ":"")+fmt(x.d0)+" to "+fmt(x.d1)+"</span>";
   $("pdeps").innerHTML=(x.pr===1?'<b>Urgent.</b> ':"")+(x.blocks.length?"Unblocks: "+esc(x.blocks.map(function(b){return b.n;}).join(", "))+". ":"")+(x.waits.length?"Waits for: "+esc(x.waits.map(function(b){return b.n;}).join(", "))+".":"");
   $("plist").innerHTML=x.subs.map(function(s){return '<li><i></i>'+esc(s)+'</li>';}).join("");
-  $("pop").hidden=false;$("pclose").focus();
+  $("pop").hidden=false;document.documentElement.style.overflow="hidden";$("pclose").focus();
 }
-function closePop(){$("pop").hidden=true;}
+function closePop(){$("pop").hidden=true;document.documentElement.style.overflow="";}
 function show(v){
   var m=/^sprint-([1-8])$/.exec(v);
   if(!m&&v!=="how")v="roadmap";
@@ -507,10 +570,11 @@ function show(v){
   if(!m||!document.activeElement||!document.activeElement.closest("#spseg"))window.scrollTo(0,0);
 }
 function go(v){try{location.hash=v;}catch(e){}show(v);}
-$("nav").addEventListener("click",function(e){var b=e.target.closest("button");if(b)go(b.dataset.page);});
+function nowSprint(){var k=Math.floor((Date.now()-S0)/(7*DAY))+1;return Math.max(1,Math.min(8,k));}
+$("nav").addEventListener("click",function(e){var b=e.target.closest("button");if(b)go(b.dataset.sprints?"sprint-"+nowSprint():b.dataset.page);});
 $("teamseg").addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;team=b.dataset.t;
   [].forEach.call(document.querySelectorAll("#teamseg button"),function(x){x.setAttribute("aria-pressed",x===b);});drawBoard();});
-$("whoseg").addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;who=b.dataset.w;drawSprint(curSprint);});
+$("whoseg").addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;who=b.dataset.w;try{localStorage.setItem("elm-who",who);}catch(e){}drawSprint(curSprint);});
 document.addEventListener("click",function(e){
   var g=e.target.closest("[data-go]");if(g){go(g.dataset.go);return;}
   var b=e.target.closest("[data-i]");if(b){openPop(+b.dataset.i,+b.dataset.n||0);return;}
