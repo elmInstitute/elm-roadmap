@@ -874,7 +874,7 @@ function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorag
 function js(k){try{return JSON.parse(ls(k)||"{}")||{};}catch(e){return {};}}
 var API=window.ELM_API||"https://script.google.com/macros/s/AKfycbzDD48A4gJOTivk1MFV1nQ0ljqe75ZVRj1ccER7IRCYJlqMFTd8fIQT7wjMecf4x5Sm/exec";
 var ADMIN="Abdullah",SK=["backlog","todo","doing","done"],SL={backlog:"Backlog",todo:"To do",doing:"In progress",done:"Done"};
-var IN=ls("elm-in")==="1"&&!!ls("elm-pass");
+var TOK=ls("elm-tok")||"",IN=!!TOK&&!!ls("elm-me"),gEmail="";
 var TICK=js("elm-ticks"),STAT=js("elm-stat"),PASS=ls("elm-pass")||"",pend=null;
 M.who=ls("elm-me");
 var LONG=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
@@ -908,7 +908,7 @@ function tix(x,n){var d=dueDay(x,n),s=stat(x,n),o=owners(x).filter(function(p){r
 function row(x,n,showWho){var d=dueDay(x,n);
   return '<button class="mrow t-'+x.t+'" data-mi="'+x.i+'" data-mn="'+n+'">'+gl(stat(x,n))+'<b'+(stat(x,n)==="done"?' class="dn"':"")+'>'+esc(deliv(x,n))+'</b><small>'+(showWho?(x.o?esc(x.o):"No owner yet"):dn(d)+" "+new Date(d).getDate())+'</small></button>';}
 
-function drawTop(){$("mwho").innerHTML=M.who?av(M.who):"Pick your name";$("mwho").setAttribute("aria-label",M.who?"You are "+M.who+". Change":"Pick your name");}
+function drawTop(){$("mwho").innerHTML=M.who?av(M.who):"Pick your name";$("mwho").setAttribute("aria-label","You are "+(M.who||"signed in")+". Account");}
 
 function drawMe(){var n=curSp(),raw=rawSp(),a=S0+(n-1)*7*DAY,left=Math.round((a+6*DAY-t0())/DAY),h="",i,t,d,c,k;
   h+='<h1 class="mh1">'+(M.who?"Hi "+esc(M.who):"This week")+'</h1><p class="msub">'+LONG[new Date().getDay()]+", "+fmt(t0())+'</p>';
@@ -971,16 +971,16 @@ function pull(){if(!API)return;fetch(API).then(function(r){return r.json();}).th
 function askPass(x,n,s,err){var el=$("s-msg");if(!el)return;pend={x:x,n:n,s:s};
   el.innerHTML='<form class="passf" id="s-pass"><label for="s-pw">'+(err||"Enter the team passcode once, so your changes save for everyone.")+'</label><div><input id="s-pw" type="password" autocomplete="off" required><button class="btn">Save</button></div></form>';$("s-pw").focus();}
 function setStatus(x,n,s){
-  if(API&&!PASS){askPass(x,n,s);return;}
+  if(API&&!TOK){signOut();return;}
   var k=key(x,n),prev=STAT[k];
   function back(t){if(prev)STAT[k]=prev;else delete STAT[k];keepStat();M.just=null;redraw();paint(stat(x,n));say(t);}
   buzz();STAT[k]={s:s,by:M.who,at:new Date().toISOString()};keepStat();M.just=s==="done"?k:null;redraw();paint(s);
   if(!API){say("Saved on this device only. Sharing with the team is not switched on yet.");return;}
   say("Saving");
-  post({key:k,status:s,who:M.who,title:deliv(x,n),pass:PASS}).then(function(r){
+  post({key:k,status:s,who:M.who,title:deliv(x,n),token:TOK}).then(function(r){
     if(r&&r.ok){STAT=r.statuses||STAT;keepStat();redraw();paint(stat(x,n));say("Saved for the team.");}
-    else if(r&&r.error==="pass"){PASS="";ls("elm-pass","");back("");askPass(x,n,s,"That passcode did not match. Try again.");}
-    else back(r&&r.error==="nopass"?"Could not save. The team passcode has not been set up yet.":"Could not save. Try again.");
+    else if(r&&r.error==="auth"){back("");signOut();}
+    else back("Could not save. Try again.");
   }).catch(function(){back("Could not save. Check your connection and try again.");});}
 function openSheet(body,foot,c){ctx=c||null;if($("msheet").hidden)lastFocus=document.activeElement;$("msheet-b").innerHTML=body;$("msheet-f").innerHTML=foot||"";$("msheet-f").hidden=!foot;
   var was=$("msheet").hidden;$("msheet").hidden=false;document.documentElement.style.overflow="hidden";$("msheet-b").scrollTop=0;$("msheet-c").focus();
@@ -1009,19 +1009,22 @@ function sheetSprint(k){var all=inSp(k),h='<p class="s-meta">'+range(k)+'</p><h2
 function sheetCh(ci){var ph=document.querySelectorAll(".ph")[ci],h='<p class="s-meta">'+CH[ci].m+'</p><h2>By the end of the '+CH[ci].n+' chapter</h2>';
   if(ph)[].forEach.call(ph.querySelectorAll(".phgrp"),function(g){h+='<h3>'+esc(g.querySelector("b").textContent)+'</h3><ul class="mlist">'+[].map.call(g.querySelectorAll("li"),function(li){return '<li><div><i class="bul"></i><span>'+esc(li.textContent)+'</span></div></li>';}).join("")+'</ul>';});
   openSheet(h);}
-function sheetWho(){var h='<h2>Who are you?</h2><p>Pick your name to see your week.</p><div class="who-grid">'+names().map(function(p){return '<button data-mw="'+esc(p)+'" aria-pressed="'+(p===M.who)+'">'+av(p,"big")+esc(p)+'</button>';}).join("")+'</div>';
-  openSheet(h);}
+function sheetWho(){openSheet('<h2>You are '+esc(M.who||"signed in")+'</h2><p>Signed in on this device. Sign out if someone else will use it.</p>','<button class="btn ghost" data-mact="out">Sign out</button>');}
 function gate(step,err){var g=$("mgate"),h='<div class="mgate-in"><img src="logo.png" alt="Elm">';
-  if(step==="code")h+='<h1>Team only. No tourists.</h1><p>This is where Elm and Arqam Space get built. Type the team passcode and come in.</p><form class="passf" id="g-form"><label for="g-pw">'+(err||"Team passcode")+'</label><div><input id="g-pw" type="password" autocomplete="off" required><button class="btn" id="g-go">Let me in</button></div></form><button class="linkbtn" data-mact="nosy">I am just looking</button>';
-  else if(step==="nope")h+='<h1>Just looking? This is not a museum.</h1><p>Nothing to see here. The plan is for the people building it. If that is you, go ask Abdullah for the passcode. Nicely.</p><button class="btn" data-mact="gcode">Fine, I have the passcode</button>';
-  else h+='<p class="gar" lang="ar" dir="rtl">جاهز تبلّش؟</p><h1>You are in. So, who are you?</h1><p>Pick your name and you get your week.</p><div class="who-grid">'+names().map(function(p){return '<button data-mw="'+esc(p)+'">'+av(p,"big")+esc(p)+'</button>';}).join("")+'</div>';
-  g.innerHTML=h+'</div>';g.hidden=false;document.documentElement.style.overflow="hidden";if($("g-pw"))$("g-pw").focus();}
+  if(step==="email")h+='<h1>Team only. No tourists.</h1><p>This is where Elm and Arqam Space get built. Type your email and we will send you a code.</p><form class="passf" id="g-form" data-step="email"><label for="g-in">'+(err||"Your email")+'</label><div><input id="g-in" type="email" inputmode="email" autocomplete="email" autocapitalize="off" required value="'+esc(gEmail)+'"><button class="btn" id="g-go">Send code</button></div></form><button class="linkbtn" data-mact="nosy">I am just looking</button>';
+  else if(step==="code")h+='<p class="gar" lang="ar" dir="rtl">جاهز تبلّش؟</p><h1>Check your inbox.</h1><p>We sent a 6-digit code to '+esc(gEmail)+'. It works for 10 minutes.</p><form class="passf" id="g-form" data-step="code"><label for="g-in">'+(err||"Your code")+'</label><div><input id="g-in" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]*" maxlength="6" required><button class="btn" id="g-go">Come in</button></div></form><button class="linkbtn" data-mact="gcode">Use a different email</button>';
+  else if(err==="unknown")h+='<h1>Hmm. You are not on the list.</h1><p>That email is not on the team list. If it should be, ask Abdullah to add you. Nicely.</p><button class="btn" data-mact="gcode">Try another email</button>';
+  else h+='<h1>Just looking? This is not a museum.</h1><p>Nothing to see here. The plan is for the people building it. If that is you, come in with your email.</p><button class="btn" data-mact="gcode">Fine, I am on the team</button>';
+  g.innerHTML=h+'</div>';g.hidden=false;document.documentElement.style.overflow="hidden";if($("g-in"))$("g-in").focus();}
 function ungate(){$("mgate").hidden=true;if($("msheet").hidden)document.documentElement.style.overflow="";}
-function tryCode(v){$("g-go").textContent="Checking";$("g-go").disabled=true;
-  function ok(){PASS=v;ls("elm-pass",v);ls("elm-in","1");IN=true;if(M.who)ungate();else gate("who");}
-  if(!API){ok();return;}
-  post({pass:v}).then(function(r){if(r&&r.error==="pass")gate("code","Nope, that is not it. Try again, or ask Abdullah nicely.");else if(r&&r.error==="nopass")gate("code","The passcode has not been set up yet. Tell Abdullah.");else ok();})
-  .catch(function(){gate("code","Could not check the passcode. Check your connection and try again.");});}
+function signOut(){TOK="";ls("elm-tok","");IN=false;closeSheet();gate("email");}
+function tryGate(step,v){var b=$("g-go");b.textContent="One second";b.disabled=true;
+  function net(){gate(step,"Could not reach the server. Check your connection and try again.");}
+  if(step==="email"){gEmail=v.trim().toLowerCase();post({action:"code",email:gEmail}).then(function(r){
+      if(r&&r.ok)gate("code");else if(r&&r.error==="unknown")gate("nope","unknown");else gate("email",r&&r.error==="slow"?"Too many tries. Wait a few minutes, then try again.":"Could not send the code. Try again.");}).catch(net);}
+  else post({action:"verify",email:gEmail,code:v.trim()}).then(function(r){
+      if(r&&r.ok){TOK=r.token;ls("elm-tok",TOK);M.who=r.name;ls("elm-me",r.name);IN=true;M.openP={};if(r.statuses){STAT=r.statuses;keepStat();}ungate();draw();}
+      else gate("code",r&&r.error==="slow"?"Too many tries. Go back and ask for a new code.":"Nope, that is not the code. Try again.");}).catch(net);}
 function sheetHow(){var c=$("page-how").cloneNode(true),hd=c.querySelector(".hero");if(hd)hd.parentNode.removeChild(hd);openSheet('<h2>How we work</h2><div class="how-in">'+c.innerHTML+'</div>');}
 
 root.addEventListener("click",function(e){
@@ -1033,7 +1036,8 @@ root.addEventListener("click",function(e){
   else if(d.mact==="who"){sheetWho();}
   else if(d.mact==="how"){sheetHow();}
   else if(d.mact==="nosy"){gate("nope");}
-  else if(d.mact==="gcode"){gate("code");}
+  else if(d.mact==="gcode"){gate("email");}
+  else if(d.mact==="out"){signOut();}
   else if(d.mw!==undefined){M.who=d.mw;ls("elm-me",M.who);M.openP={};closeSheet();ungate();draw();}
   else if(d.mstep){M.sp=+d.mstep;drawTeam();}
   else if(d.mp!==undefined){on=!b.parentNode.classList.contains("open");M.openP[d.mp]=on;b.parentNode.classList.toggle("open",on);b.setAttribute("aria-expanded",on);}
@@ -1047,7 +1051,7 @@ root.addEventListener("click",function(e){
 });
 document.addEventListener("keydown",function(e){if(e.key==="Escape")closeSheet();});
 window.addEventListener("popstate",function(){closeSheet(true);});
-root.addEventListener("submit",function(e){if(e.target.id==="g-form"){e.preventDefault();tryCode($("g-pw").value);return;}
+root.addEventListener("submit",function(e){if(e.target.id==="g-form"){e.preventDefault();tryGate(e.target.dataset.step,$("g-in").value);return;}
   if(e.target.id!=="s-pass")return;e.preventDefault();PASS=$("s-pw").value;ls("elm-pass",PASS);var p=pend;pend=null;say("");if(p)setStatus(p.x,p.n,p.s);});
 document.addEventListener("visibilitychange",function(){if(!document.hidden)pull();});
 setInterval(function(){if(!document.hidden)pull();},60000);
@@ -1062,7 +1066,7 @@ $("msheet-g").addEventListener("touchstart",function(e){sy=e.touches[0].clientY;
 $("msheet-g").addEventListener("touchend",function(e){if(sy!==null&&e.changedTouches[0].clientY-sy>40)closeSheet();sy=null;},{passive:true});
 
 function wide(){return mqW.matches&&!M.legacy;}
-function apply(){var H=document.documentElement;H.classList.toggle("is-m",!M.legacy);H.classList.toggle("is-wide",wide());if(M.legacy){closeSheet();return;}draw();if(!IN)gate("code");else if(!M.who)gate("who");}
+function apply(){var H=document.documentElement;H.classList.toggle("is-m",!M.legacy);H.classList.toggle("is-wide",wide());if(M.legacy){closeSheet();return;}draw();if(!IN)gate("email");}
 var mqW=window.matchMedia("(min-width:900px)");M.sp=curSp();
 if(mqW.addEventListener)mqW.addEventListener("change",apply);else mqW.addListener(apply);
 $("mback").addEventListener("click",function(){M.legacy=false;apply();window.scrollTo(0,0);});
