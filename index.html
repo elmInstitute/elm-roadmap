@@ -586,21 +586,70 @@ drawSteps();drawBoard();drawProjects();show(location.hash.slice(1));
 </script>
 <!-- PHONE APP: a separate, personal experience for small screens. Desktop above is untouched. -->
 <style>
+@font-face{font-family:"Lyon";src:url(lyon-black.otf) format("opentype");font-weight:900;font-display:swap}
 #m{display:none}
 html.is-m body{padding:0}
 html.is-m .wrap,html.is-m .nav,html.is-m .mback{display:none}
 html.is-m #m{display:block}
-.mback{display:none;position:fixed;z-index:12;left:16px;top:12px;min-height:44px;border:0;border-radius:999px;padding:0 18px;background:var(--ink);color:var(--bg);font:700 15px var(--body);cursor:pointer}
+.mback{position:fixed;z-index:12;left:16px;top:12px;min-height:44px;border:0;border-radius:999px;padding:0 18px;background:var(--ink);color:var(--bg);font:700 15px var(--body);cursor:pointer}
 .mtop>div{display:flex;align-items:center;gap:18px}
 .mleg{display:none}
-/* computer: the same three views, side by side */
-html.is-wide .m{max-width:1240px;padding:0 32px 56px}
+#mv-me.on{display:flex;flex-direction:column}
+.me-a,.me-b{display:contents}
+.mweek{order:1}.me-b>*{order:2}.me-a>.mcard,.me-a>.mroad{order:3}
+.mgate{position:fixed;inset:0;z-index:40;display:grid;place-items:center;overflow:auto;padding:24px 20px;background:var(--bg)}
+.mgate[hidden]{display:none}
+.mgate-in{width:100%;max-width:440px}
+.mgate img{height:34px;width:auto;margin-bottom:28px}
+.mgate h1{font-family:var(--display);font-size:34px;line-height:1.08;letter-spacing:-.02em;padding-bottom:10px}
+.mgate p{color:var(--muted);padding-bottom:22px}
+.mgate .passf label{font-weight:600}
+.mgate .gar{font:900 30px/1.3 "Lyon",var(--body);color:var(--red);text-align:left;padding-bottom:6px}
+.mgate .linkbtn{margin-top:14px}
+.board4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;align-items:start}
+.bcol{display:grid;gap:8px;padding:12px;border-radius:20px;background:var(--soft)}
+.m .bcol h3{display:flex;align-items:center;gap:8px;padding:4px 4px 6px;font-family:var(--body);letter-spacing:0;font-size:15px;font-weight:700}
+.bcol h3 span{margin-left:auto;font-weight:400;color:var(--muted)}
+.bcard{display:grid;gap:10px;border:0;border-radius:14px;padding:12px 12px 12px 16px;text-align:left;background:var(--bg);box-shadow:inset 4px 0 0 var(--c)}
+.bcard b{font-size:15px;font-weight:600;line-height:1.3}
+.bmeta{display:flex;align-items:center;gap:8px}
+.bmeta small{font-size:13px;color:var(--muted)}
+.bcard .stack .av{width:26px;height:26px;font-size:11px;box-shadow:0 0 0 2px var(--bg)}
+.bnone{padding:4px;font-size:15px;color:var(--muted)}
+/* computer: the same app, given room. Sidebar for the tabs, a side panel for details, a board for the team, the road laid flat. */
+html.is-wide .m{max-width:none;margin:0;padding:0 48px 72px 276px}
 html.is-wide .mleg{display:block}
-html.is-wide .mtabs,html.is-wide .mcard[data-mtab],html.is-wide .mroad{display:none}
-html.is-wide .mvs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:48px;align-items:start}
-html.is-wide .mv{display:block}
-html.is-wide .msheet{align-items:center}
-html.is-wide .msheet-c{border-radius:26px;max-height:86vh}
+html.is-wide .mtop{position:fixed;z-index:14;left:0;top:0;bottom:0;width:228px;box-sizing:border-box;flex-direction:column;align-items:flex-start;justify-content:flex-start;padding:28px 24px;border-right:1px solid var(--hair);background:var(--bg)}
+html.is-wide .mtop img{height:32px}
+html.is-wide .mtop>div{flex-direction:column-reverse;align-items:flex-start;gap:6px;margin-top:auto}
+html.is-wide .mtabs{left:16px;top:96px;bottom:auto;transform:none;flex-direction:column;gap:4px;width:196px;padding:0;border:0;border-radius:0;box-shadow:none;background:none}
+html.is-wide .mtabs button{flex-direction:row;justify-content:flex-start;gap:12px;width:100%;min-height:48px;padding:0 14px;border-radius:14px;font-size:17px}
+html.is-wide .mvs{max-width:1120px}
+html.is-wide .mh1{font-size:48px;padding-top:44px}
+html.is-wide .msub{font-size:17px;padding-bottom:28px}
+html.is-wide #mv-me.on{display:grid;grid-template-columns:minmax(320px,400px) minmax(0,1fr);gap:0 56px;align-items:start}
+html.is-wide #mv-me>.mh1,html.is-wide #mv-me>.msub{grid-column:1/-1}
+html.is-wide .me-a,html.is-wide .me-b{display:block}
+html.is-wide .me-a{grid-column:1}
+html.is-wide .me-b{grid-column:2;grid-row:3/span 2}
+html.is-wide .me-b>.mhd:first-child{padding-top:0}
+html.is-wide .me-b>.mcard,html.is-wide .me-b>.mempty{margin-top:0}
+html.is-wide .mtix{grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}
+html.is-wide .mstep{max-width:360px}
+html.is-wide .mgoal{max-width:64ch;padding-bottom:24px}
+html.is-wide .route{display:flex;align-items:flex-start}
+html.is-wide .ch{flex:var(--n) 1 0;display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));align-content:start;padding-top:8px}
+html.is-wide .ch-h{grid-column:1/-1;justify-content:flex-start;align-items:baseline;gap:20px;min-height:62px;box-sizing:border-box}
+html.is-wide .stop{flex-direction:column;align-items:flex-start;gap:12px;padding:8px 20px 8px 0}
+html.is-wide .stop:before,html.is-wide .ch>.stop:first-of-type:before{left:0;right:0;top:26px;bottom:auto;width:auto;height:4px}
+html.is-wide .dest{flex:1 1 0;flex-direction:column;align-items:flex-start;gap:12px;padding:78px 0 0}
+html.is-wide .route+.mcard{max-width:420px;margin-top:48px}
+html.is-wide .msheet{justify-content:flex-end;align-items:stretch}
+html.is-wide .msheet-c{max-width:480px;height:100%;max-height:none;border-radius:0;animation-name:mside}
+html.is-wide .msheet-g{height:18px}
+html.is-wide .msheet-g:before{display:none}
+html.is-wide .msheet-b{flex:1}
+@keyframes mside{from{transform:translateX(24px);opacity:0}to{transform:none;opacity:1}}
 .m{--orange:#F2601F;max-width:520px;margin:0 auto;padding:0 20px calc(112px + env(safe-area-inset-bottom));min-height:100vh;font-size:17px;line-height:1.4}
 .m button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .m :focus-visible{outline:3px solid var(--blue);outline-offset:2px}
@@ -637,6 +686,13 @@ html.is-wide .msheet-c{border-radius:26px;max-height:86vh}
 .mtix{display:grid;gap:10px}
 .tix{position:relative;display:grid;grid-template-columns:1fr 78px;width:100%;min-height:96px;border:0;padding:0;text-align:left;border-radius:18px;overflow:hidden;background:color-mix(in srgb,var(--c) 12%,var(--bg));transition:transform .1s ease-out}
 .tix:active{transform:scale(.98)}
+.tix{touch-action:pan-y}
+.tix.arm{box-shadow:inset 6px 0 0 var(--c)}
+.swipehint{display:none}
+@media (hover:none) and (pointer:coarse){.swipehint{display:block}}
+.mv.in{animation:mview .2s cubic-bezier(.16,1,.3,1)}
+@keyframes mview{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.mprog i{transition:opacity .2s ease-out}
 .tix:before,.tix:after{content:"";position:absolute;right:70px;width:16px;height:16px;border-radius:50%;background:var(--bg)}
 .tix:before{top:-8px}.tix:after{bottom:-8px}
 .tix-main{display:flex;flex-direction:column;gap:4px;min-width:0;padding:14px 14px 14px 16px}
@@ -646,7 +702,7 @@ html.is-wide .msheet-c{border-radius:26px;max-height:86vh}
 .tix-stub{display:flex;flex-direction:column;align-items:center;justify-content:center;border-left:2px dashed var(--bg);background:color-mix(in srgb,var(--c) 24%,var(--bg));font-weight:700}
 .tix-stub small{font-size:13px}
 .tix-stub b{font-family:var(--display);font-size:28px;line-height:1.05}
-.stamp{display:none;position:absolute;right:9px;top:50%;width:60px;margin-top:-17px;padding:8px 0;text-align:center;font:700 13px/1 var(--body);border:2px solid var(--ink);border-radius:8px;transform:rotate(-8deg)}
+.stamp{display:none;position:absolute;right:9px;top:50%;width:60px;margin-top:-22px;padding:6px 0 10px;text-align:center;font:900 22px/1 "Lyon",var(--body);border:2px solid var(--ink);border-radius:8px;transform:rotate(-8deg)}
 .tix.done .tix-main b{color:var(--muted);text-decoration:line-through}
 .tix.done .tix-stub>*{visibility:hidden}
 .tix.done .stamp{display:block}
@@ -799,6 +855,7 @@ html.is-wide .msheet-c{border-radius:26px;max-height:86vh}
     <button data-mtab="team"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8.5" r="3"/><path d="M3.5 19a5.5 5.5 0 0 1 11 0"/><circle cx="17" cy="9.5" r="2.3"/><path d="M16.2 14.3a4.4 4.4 0 0 1 4.3 4.7"/></svg>Team</button>
     <button data-mtab="road"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="18" r="2"/><circle cx="18" cy="6" r="2"/><path d="M8 18h6a3 3 0 0 0 0-6h-4a3 3 0 0 1 0-6h6"/></svg>Journey</button>
   </nav>
+  <div class="mgate" id="mgate" hidden></div>
   <div class="msheet" id="msheet" hidden><div class="msheet-c" id="msheet-c" role="dialog" aria-modal="true" aria-label="Details" tabindex="-1">
     <div class="msheet-g" id="msheet-g"></div>
     <button class="msheet-x" id="msheet-x" aria-label="Close"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 4l10 10M14 4 4 14"/></svg></button>
@@ -814,6 +871,7 @@ function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorag
 function js(k){try{return JSON.parse(ls(k)||"{}")||{};}catch(e){return {};}}
 var API=window.ELM_API||"https://script.google.com/macros/s/AKfycbzDD48A4gJOTivk1MFV1nQ0ljqe75ZVRj1ccER7IRCYJlqMFTd8fIQT7wjMecf4x5Sm/exec";
 var ADMIN="Abdullah",SK=["backlog","todo","doing","done"],SL={backlog:"Backlog",todo:"To do",doing:"In progress",done:"Done"};
+var IN=ls("elm-in")==="1"&&!!ls("elm-pass");
 var TICK=js("elm-ticks"),STAT=js("elm-stat"),PASS=ls("elm-pass")||"",pend=null;
 M.who=ls("elm-me");
 var LONG=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
@@ -838,10 +896,12 @@ function chOf(n){return n<=3?0:n<=7?1:2;}
 function stat(x,n){var r=STAT[key(x,n)];return r&&SL[r.s]?r.s:(n>curSp()?"backlog":"todo");}
 function isDone(n){return function(x){return stat(x,n)==="done";};}
 function canEdit(x){return !!M.who&&(M.who===ADMIN||isMine(x));}
+var NEXT={backlog:["todo","Move to To do"],todo:["doing","Start working on it"],doing:["done","Mark as done"],done:["doing","Reopen it"]};
+function buzz(){try{if(navigator.vibrate)navigator.vibrate(14);}catch(e){}}
 function gl(s){return '<i class="st st-'+s+'" aria-hidden="true">'+(s==="done"?CHECK:"")+'</i>';}
 
 function tix(x,n){var d=dueDay(x,n),s=stat(x,n),o=owners(x).filter(function(p){return p!==M.who;});
-  return '<button class="tix t-'+x.t+(s==="done"?" done":"")+'" data-mi="'+x.i+'" data-mn="'+n+'"><span class="tix-main"><b>'+esc(deliv(x,n))+'</b><span>'+esc(x.p)+(o.length?", with "+esc(o.join(" and ")):"")+'</span>'+(s==="doing"?"<em>In progress</em>":s==="backlog"?"<em>Backlog</em>":"")+(x.pr===1&&s!=="done"?'<em>'+x.all+' tickets wait on this</em>':"")+'</span><span class="tix-stub"><small>'+dn(d)+'</small><b>'+new Date(d).getDate()+'</b><small>'+MONS[new Date(d).getMonth()]+'</small></span><span class="stamp">Done</span></button>';}
+  return '<button class="tix t-'+x.t+(s==="done"?" done":"")+'" data-mi="'+x.i+'" data-mn="'+n+'"><span class="tix-main"><b>'+esc(deliv(x,n))+'</b><span>'+esc(x.p)+(o.length?", with "+esc(o.join(" and ")):"")+'</span>'+(s==="doing"?"<em>In progress</em>":s==="backlog"?"<em>Backlog</em>":"")+(x.pr===1&&s!=="done"?'<em>'+x.all+' tickets wait on this</em>':"")+'</span><span class="tix-stub"><small>'+dn(d)+'</small><b>'+new Date(d).getDate()+'</b><small>'+MONS[new Date(d).getMonth()]+'</small></span><span class="stamp" lang="ar">تمّ</span></button>';}
 function row(x,n,showWho){var d=dueDay(x,n);
   return '<button class="mrow t-'+x.t+'" data-mi="'+x.i+'" data-mn="'+n+'">'+gl(stat(x,n))+'<b'+(stat(x,n)==="done"?' class="dn"':"")+'>'+esc(deliv(x,n))+'</b><small>'+(showWho?(x.o?esc(x.o):"No owner yet"):dn(d)+" "+new Date(d).getDate())+'</small></button>';}
 
@@ -850,13 +910,13 @@ function drawTop(){$("mwho").innerHTML=M.who?av(M.who):"Pick your name";$("mwho"
 function drawMe(){var n=curSp(),raw=rawSp(),a=S0+(n-1)*7*DAY,left=Math.round((a+6*DAY-t0())/DAY),h="",i,t,d,c,k;
   h+='<h1 class="mh1">'+(M.who?"Hi "+esc(M.who):"This week")+'</h1><p class="msub">'+LONG[new Date().getDay()]+", "+fmt(t0())+'</p>';
   var head=raw<1?"Starts "+dn(S0)+", "+fmt(S0):raw>8?"Roadmap complete":left===0?"Last day":left===1?"1 day left":left+" days left";
-  h+='<button class="mweek" data-mstop="'+n+'" aria-label="'+head+'. Sprint '+n+' of 8. Open the sprint goal"><h2>'+head+'</h2><p>Sprint '+n+' of 8. '+esc(SPRINTS[n-1].f)+'.</p><ol class="beads" aria-hidden="true">';
+  h+='<div class="me-a"><button class="mweek" data-mstop="'+n+'" aria-label="'+head+'. Sprint '+n+' of 8. Open the sprint goal"><h2>'+head+'</h2><p>Sprint '+n+' of 8. '+esc(SPRINTS[n-1].f)+'.</p><ol class="beads" aria-hidden="true">';
   for(i=0;i<7;i++){t=a+i*DAY;d=new Date(t).getDay();c=(raw>8||t<t0())?"past":t===t0()?"now":"";h+='<li class="'+c+'"><i></i>'+DOW[d].charAt(0)+'</li>';}
-  h+='</ol></button>';
+  h+='</ol></button></div><div class="me-b">';
   if(M.who){
     var mine=inSp(n).filter(isMine).sort(byDue(n)),done=mine.filter(isDone(n)).length;
     if(mine.length){
-      h+='<div class="mhd"><h2>'+(done===mine.length?"All done":"Yours this week")+'</h2><span>'+done+" of "+mine.length+' done</span></div><div class="mprog" aria-hidden="true">'+mine.map(function(x){return '<i class="'+(stat(x,n)==="done"?"on":"")+'"></i>';}).join("")+'</div><div class="mtix">'+mine.map(function(x){return tix(x,n);}).join("")+'</div>';
+      h+='<div class="mhd"><h2>'+(done===mine.length?"All done":"Yours this week")+'</h2><span>'+done+" of "+mine.length+' done</span></div><div class="mprog" aria-hidden="true">'+mine.map(function(x){return '<i class="'+(stat(x,n)==="done"?"on":"")+'"></i>';}).join("")+'</div><div class="mtix">'+mine.map(function(x){return tix(x,n);}).join("")+'</div><p class="s-hint swipehint">Swipe a ticket to the right to move it forward.</p>';
     }else{
       var nx=null;for(k=n+1;k<=8&&!nx;k++){inSp(k).filter(isMine).slice(0,1).forEach(function(x){nx=[x,k];});}
       h+='<div class="mempty"><b>Nothing due from you this week.</b><span>'+(nx?"Your next one is in sprint "+nx[1]+": "+esc(deliv(nx[0],nx[1]))+".":"You have no tickets in the plan yet.")+'</span></div>';
@@ -867,35 +927,40 @@ function drawMe(){var n=curSp(),raw=rawSp(),a=S0+(n-1)*7*DAY,left=Math.round((a+
     h+='<button class="mcard" data-mact="who"><span><b>Whose week is it?</b><span>Pick your name to see what is yours.</span></span>'+CHEV+'</button>';
   }
   var all=inSp(n),ppl={};all.forEach(function(x){owners(x).forEach(function(p){ppl[p]=1;});});var pn=Object.keys(ppl);
-  h+='<button class="mcard" data-mtab="team"><span class="stack">'+pn.slice(0,3).map(function(p){return av(p);}).join("")+'</span><span><b>'+all.length+' things due this week</b><span>'+all.filter(isDone(n)).length+' done, '+all.filter(function(x){return stat(x,n)==="doing";}).length+' in progress</span></span>'+CHEV+'</button>';
+  h+='</div><div class="me-a"><button class="mcard" data-mtab="team"><span class="stack">'+pn.slice(0,3).map(function(p){return av(p);}).join("")+'</span><span><b>'+all.length+' things due this week</b><span>'+all.filter(isDone(n)).length+' done, '+all.filter(function(x){return stat(x,n)==="doing";}).length+' in progress</span></span>'+CHEV+'</button>';
   h+='<button class="mroad" data-mtab="road"><b>Week '+n+' of 8</b><span>'+CH[chOf(n)].n+' chapter. '+(n<8?(8-n)+(8-n===1?" more week":" more weeks")+" until Arqam Space is ready to open.":"The final week.")+'</span><span class="track" aria-hidden="true">';
   for(k=1;k<=8;k++)h+='<i class="'+(k<n?"past":k===n?"now":"")+'"></i>';
-  $("mv-me").innerHTML=h+'</span></button>';
+  $("mv-me").innerHTML=h+'</span></button></div>';
 }
 
 function drawTeam(){var n=M.sp,by={},order=[],h;
   inSp(n).forEach(function(x){var os=owners(x);if(!os.length)os=[""];os.forEach(function(p){if(!by[p]){by[p]=[];order.push(p);}by[p].push(x);});});
   order.sort(function(a,b){return (a===M.who?-1:b===M.who?1:0)||(a===""?1:b===""?-1:0)||by[b].length-by[a].length||(a<b?-1:1);});
   h='<h1 class="mh1">The team</h1><div class="mstep"><button data-mstep="'+(n-1)+'" aria-label="Previous sprint"'+(n===1?" disabled":"")+'><span class="flip">'+CHEV+'</span></button><div><b>Sprint '+n+'</b><span>'+range(n)+(n===curSp()?", this week":"")+'</span></div><button data-mstep="'+(n+1)+'" aria-label="Next sprint"'+(n===8?" disabled":"")+'>'+CHEV+'</button></div><p class="mgoal">'+esc(SPRINTS[n-1].g)+'</p><div class="mppl">';
+  if(wide()){$("mv-team").innerHTML=h.replace('<div class="mppl">',"")+board(n);return;}
   order.forEach(function(p){var open=M.openP[p]!==undefined?M.openP[p]:p===M.who;
     h+='<div class="mp'+(open?" open":"")+'"><button class="mp-h" data-mp="'+esc(p)+'" aria-expanded="'+open+'">'+(p?av(p):'<i class="av unk" aria-hidden="true">?</i>')+'<b>'+(p?esc(p)+(p===M.who?" (you)":""):"No owner yet")+'</b><span>'+by[p].filter(isDone(n)).length+' of '+by[p].length+' done</span>'+CHEV+'</button><div class="mp-b">'+by[p].sort(byDue(n)).map(function(x){return row(x,n);}).join("")+'</div></div>';});
   $("mv-team").innerHTML=h+'</div>';
 }
 
-function drawRoad(){var raw=rawSp(),h='<h1 class="mh1">The road to opening</h1><p class="msub">Eight weeks in three chapters.</p>';
-  CH.forEach(function(ch,ci){h+='<div class="ch ch'+ci+'" style="--chc:'+ch.c+'"><div class="ch-h"><div><small>'+ch.m+'</small><b>'+ch.n+'</b></div><button class="linkbtn" data-mch="'+ci+'">Done by then</button></div>';
+function board(n){var all=inSp(n).sort(byDue(n));
+  return '<div class="board4">'+SK.map(function(s){var l=all.filter(function(x){return stat(x,n)===s;});
+    return '<div class="bcol"><h3>'+gl(s)+SL[s]+'<span>'+l.length+'</span></h3>'+(l.length?l.map(function(x){var d=dueDay(x,n);
+      return '<button class="bcard t-'+x.t+'" data-mi="'+x.i+'" data-mn="'+n+'"><b>'+esc(deliv(x,n))+'</b><span class="bmeta"><span class="stack">'+(x.o?owners(x).map(function(p){return av(p);}).join(""):'<i class="av unk" aria-hidden="true">?</i>')+'</span><small>'+(x.o?esc(x.o):"No owner yet")+", "+dn(d)+" "+new Date(d).getDate()+'</small></span></button>';}).join(""):'<p class="bnone">Nothing here.</p>')+'</div>';}).join("")+'</div>';}
+function drawRoad(){var raw=rawSp(),h='<h1 class="mh1">The road to opening</h1><p class="msub">Eight weeks in three chapters.</p><div class="route">';
+  CH.forEach(function(ch,ci){h+='<div class="ch ch'+ci+'" style="--chc:'+ch.c+';--n:'+(ch.e-ch.s+1)+'"><div class="ch-h"><div><small>'+ch.m+'</small><b>'+ch.n+'</b></div><button class="linkbtn" data-mch="'+ci+'">Done by then</button></div>';
     for(var k=ch.s;k<=ch.e;k++){var st=k<raw?"past":k===raw?"now":"";h+='<button class="stop '+st+'" data-mstop="'+k+'"><i class="dot">'+(st==="past"?CHECK:k)+'</i><span><b>'+esc(SPRINTS[k-1].f)+'</b><small>Sprint '+k+", "+range(k)+'</small>'+(st==="now"?"<em>You are here</em>":"")+'</span></button>';}
     h+='</div>';});
-  $("mv-road").innerHTML=h+'<div class="dest"><i class="dot">'+FLAG+'</i><span><b>Doors open</b><small>No date is set yet. The sooner we finish, the sooner we open.</small></span></div><button class="mcard" data-mact="how"><span><b>How we work</b><span>How tickets, owners and sprints fit together.</span></span>'+CHEV+'</button>';
+  $("mv-road").innerHTML=h+'<div class="dest"><i class="dot">'+FLAG+'</i><span><b>Doors open</b><small>No date is set yet. The sooner we finish, the sooner we open.</small></span></div></div><button class="mcard" data-mact="how"><span><b>How we work</b><span>How tickets, owners and sprints fit together.</span></span>'+CHEV+'</button>';
 }
 
-function draw(){drawTop();if(wide()){drawMe();drawTeam();drawRoad();}else if(M.tab==="me")drawMe();else if(M.tab==="team")drawTeam();else drawRoad();}
-function tab(t){if(wide()){draw();return;}M.tab=t;["me","team","road"].forEach(function(k){$("mv-"+k).classList.toggle("on",k===t);});
+function draw(){drawTop();if(M.tab==="me")drawMe();else if(M.tab==="team")drawTeam();else drawRoad();}
+function tab(t){M.tab=t;["me","team","road"].forEach(function(k){$("mv-"+k).classList.toggle("on",k===t);});
   [].forEach.call(root.querySelectorAll(".mtabs button"),function(b){if(b.dataset.mtab===t)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current");});
-  draw();window.scrollTo(0,0);}
+  draw();window.scrollTo(0,0);var v=$("mv-"+t);v.classList.remove("in");void v.offsetWidth;v.classList.add("in");}
 function redraw(){var keep=ctx;draw();ctx=keep;}
 function say(t){var el=$("s-msg");if(el)el.textContent=t;}
-function paint(s){[].forEach.call($("msheet-b").querySelectorAll("[data-mset]"),function(b){b.setAttribute("aria-checked",b.dataset.mset===s);});}
+function paint(s){var c=$("s-cta");if(c){c.dataset.mset=NEXT[s][0];c.textContent=NEXT[s][1];c.classList.toggle("ghost",s==="done");}[].forEach.call($("msheet-b").querySelectorAll("[data-mset]"),function(b){b.setAttribute("aria-checked",b.dataset.mset===s);});}
 function keepStat(){ls("elm-stat",JSON.stringify(STAT));}
 function merge(st){if(!st)return;STAT=st;keepStat();redraw();}
 function post(o){return fetch(API,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(o)}).then(function(r){return r.json();});}
@@ -906,7 +971,7 @@ function setStatus(x,n,s){
   if(API&&!PASS){askPass(x,n,s);return;}
   var k=key(x,n),prev=STAT[k];
   function back(t){if(prev)STAT[k]=prev;else delete STAT[k];keepStat();M.just=null;redraw();paint(stat(x,n));say(t);}
-  STAT[k]={s:s,by:M.who,at:new Date().toISOString()};keepStat();M.just=s==="done"?k:null;redraw();paint(s);
+  buzz();STAT[k]={s:s,by:M.who,at:new Date().toISOString()};keepStat();M.just=s==="done"?k:null;redraw();paint(s);
   if(!API){say("Saved on this device only. Sharing with the team is not switched on yet.");return;}
   say("Saving");
   post({key:k,status:s,who:M.who,title:deliv(x,n),pass:PASS}).then(function(r){
@@ -933,7 +998,7 @@ function sheetTix(x,n){var d=dueDay(x,n),mine=isMine(x),k=key(x,n),tk=TICK[x.id|
   if(x.s!==x.e){h+='<h3>Across sprints</h3><ol class="across">';for(q=x.s;q<=x.e;q++){t=deliv(x,q);if(t)h+='<li class="'+(q===n?"cur":"")+'"><small>Sprint '+q+", "+fmt(dueDay(x,q))+'</small><span>'+esc(t)+'</span></li>';}h+='</ol>';}
   if(x.waits.length)h+='<h3>Waits for</h3><p>'+esc(x.waits.map(function(b){return b.n;}).join(", "))+'</p>';
   if(x.blocks.length)h+='<h3>Unblocks</h3><p>'+esc(x.blocks.map(function(b){return b.n;}).join(", "))+'</p>';
-  var f=x.id?'<a class="btn ghost" href="https://linear.app/elmjor/issue/'+x.id+'" target="_blank" rel="noopener">Open '+x.id+' in Linear</a>':"";
+  var f=(canEdit(x)?'<button class="btn'+(s==="done"?" ghost":"")+'" id="s-cta" data-mset="'+NEXT[s][0]+'">'+NEXT[s][1]+'</button>':"")+(x.id?'<a class="btn ghost" href="https://linear.app/elmjor/issue/'+x.id+'" target="_blank" rel="noopener">Open '+x.id+' in Linear</a>':"");
   openSheet(h+'</div>',f,{x:x,n:n});}
 function sheetSprint(k){var all=inSp(k),h='<p class="s-meta">'+range(k)+'</p><h2>Sprint '+k+": "+esc(SPRINTS[k-1].f)+'</h2><p>'+esc(SPRINTS[k-1].g)+'</p>';
   ["elm","arq"].forEach(function(t){var l=all.filter(function(x){return x.t===t;});if(l.length)h+='<h3>'+TEAMS[t]+' <span>'+l.length+' to deliver</span></h3><div class="mrows">'+l.map(function(x){return row(x,k,1);}).join("")+'</div>';});
@@ -942,17 +1007,31 @@ function sheetCh(ci){var ph=document.querySelectorAll(".ph")[ci],h='<p class="s-
   if(ph)[].forEach.call(ph.querySelectorAll(".phgrp"),function(g){h+='<h3>'+esc(g.querySelector("b").textContent)+'</h3><ul class="mlist">'+[].map.call(g.querySelectorAll("li"),function(li){return '<li><div><i class="bul"></i><span>'+esc(li.textContent)+'</span></div></li>';}).join("")+'</ul>';});
   openSheet(h);}
 function sheetWho(){var h='<h2>Who are you?</h2><p>Pick your name to see your week.</p><div class="who-grid">'+names().map(function(p){return '<button data-mw="'+esc(p)+'" aria-pressed="'+(p===M.who)+'">'+av(p,"big")+esc(p)+'</button>';}).join("")+'</div>';
-  openSheet(h,'<button class="btn ghost" data-mw="">I am just looking</button>');}
+  openSheet(h);}
+function gate(step,err){var g=$("mgate"),h='<div class="mgate-in"><img src="logo.png" alt="Elm">';
+  if(step==="code")h+='<h1>Team only. No tourists.</h1><p>This is where Elm and Arqam Space get built. Type the team passcode and come in.</p><form class="passf" id="g-form"><label for="g-pw">'+(err||"Team passcode")+'</label><div><input id="g-pw" type="password" autocomplete="off" required><button class="btn" id="g-go">Let me in</button></div></form><button class="linkbtn" data-mact="nosy">I am just looking</button>';
+  else if(step==="nope")h+='<h1>Just looking? This is not a museum.</h1><p>Nothing to see here. The plan is for the people building it. If that is you, go ask Abdullah for the passcode. Nicely.</p><button class="btn" data-mact="gcode">Fine, I have the passcode</button>';
+  else h+='<p class="gar" lang="ar" dir="rtl">جاهز تبلّش؟</p><h1>You are in. So, who are you?</h1><p>Pick your name and you get your week.</p><div class="who-grid">'+names().map(function(p){return '<button data-mw="'+esc(p)+'">'+av(p,"big")+esc(p)+'</button>';}).join("")+'</div>';
+  g.innerHTML=h+'</div>';g.hidden=false;document.documentElement.style.overflow="hidden";if($("g-pw"))$("g-pw").focus();}
+function ungate(){$("mgate").hidden=true;if($("msheet").hidden)document.documentElement.style.overflow="";}
+function tryCode(v){$("g-go").textContent="Checking";$("g-go").disabled=true;
+  function ok(){PASS=v;ls("elm-pass",v);ls("elm-in","1");IN=true;if(M.who)ungate();else gate("who");}
+  if(!API){ok();return;}
+  post({pass:v}).then(function(r){if(r&&r.error==="pass")gate("code","Nope, that is not it. Try again, or ask Abdullah nicely.");else if(r&&r.error==="nopass")gate("code","The passcode has not been set up yet. Tell Abdullah.");else ok();})
+  .catch(function(){gate("code","Could not check the passcode. Check your connection and try again.");});}
 function sheetHow(){var c=$("page-how").cloneNode(true),hd=c.querySelector(".hero");if(hd)hd.parentNode.removeChild(hd);openSheet('<h2>How we work</h2><div class="how-in">'+c.innerHTML+'</div>');}
 
 root.addEventListener("click",function(e){
+  if(skip){skip=false;return;}
   if(e.target===$("msheet")){closeSheet();return;}
   var b=e.target.closest("button,a");if(!b||b.tagName==="A")return;var d=b.dataset,k,on,tk;
   if(b.id==="msheet-x"){closeSheet();}
   else if(d.mtab){tab(d.mtab);}
   else if(d.mact==="who"){sheetWho();}
   else if(d.mact==="how"){sheetHow();}
-  else if(d.mw!==undefined){M.who=d.mw;ls("elm-me",M.who);M.openP={};closeSheet();draw();}
+  else if(d.mact==="nosy"){gate("nope");}
+  else if(d.mact==="gcode"){gate("code");}
+  else if(d.mw!==undefined){M.who=d.mw;ls("elm-me",M.who);M.openP={};closeSheet();ungate();draw();}
   else if(d.mstep){M.sp=+d.mstep;drawTeam();}
   else if(d.mp!==undefined){on=!b.parentNode.classList.contains("open");M.openP[d.mp]=on;b.parentNode.classList.toggle("open",on);b.setAttribute("aria-expanded",on);}
   else if(d.mstop){sheetSprint(+d.mstop);}
@@ -965,15 +1044,22 @@ root.addEventListener("click",function(e){
 });
 document.addEventListener("keydown",function(e){if(e.key==="Escape")closeSheet();});
 window.addEventListener("popstate",function(){closeSheet(true);});
-root.addEventListener("submit",function(e){if(e.target.id!=="s-pass")return;e.preventDefault();PASS=$("s-pw").value;ls("elm-pass",PASS);var p=pend;pend=null;say("");if(p)setStatus(p.x,p.n,p.s);});
+root.addEventListener("submit",function(e){if(e.target.id==="g-form"){e.preventDefault();tryCode($("g-pw").value);return;}
+  if(e.target.id!=="s-pass")return;e.preventDefault();PASS=$("s-pw").value;ls("elm-pass",PASS);var p=pend;pend=null;say("");if(p)setStatus(p.x,p.n,p.s);});
 document.addEventListener("visibilitychange",function(){if(!document.hidden)pull();});
 setInterval(function(){if(!document.hidden)pull();},60000);
+var sw=null,skip=false;
+root.addEventListener("touchstart",function(e){var el=e.target.closest(".tix");sw=null;if(!el||!$("msheet").hidden||e.touches[0].clientX<28)return;var x=ITEMS[+el.dataset.mi];if(!canEdit(x))return;sw={el:el,x:x,n:+el.dataset.mn,x0:e.touches[0].clientX,y0:e.touches[0].clientY,dx:0,on:false};},{passive:true});
+root.addEventListener("touchmove",function(e){if(!sw)return;var dx=e.touches[0].clientX-sw.x0,dy=e.touches[0].clientY-sw.y0;if(!sw.on){if(Math.abs(dy)>12&&Math.abs(dy)>Math.abs(dx)){sw=null;return;}if(dx>12)sw.on=true;else return;}
+  sw.dx=Math.max(0,Math.min(120,dx));sw.el.style.transition="none";sw.el.style.transform="translateX("+sw.dx+"px)";sw.el.classList.toggle("arm",sw.dx>=84);},{passive:true});
+root.addEventListener("touchend",function(){if(!sw)return;var s=sw;sw=null;if(!s.on)return;skip=true;setTimeout(function(){skip=false;},350);s.el.style.transition="";s.el.style.transform="";s.el.classList.remove("arm");
+  if(s.dx>=84)setStatus(s.x,s.n,NEXT[stat(s.x,s.n)][0]);},{passive:true});
 var sy=null;
 $("msheet-g").addEventListener("touchstart",function(e){sy=e.touches[0].clientY;},{passive:true});
 $("msheet-g").addEventListener("touchend",function(e){if(sy!==null&&e.changedTouches[0].clientY-sy>40)closeSheet();sy=null;},{passive:true});
 
-function wide(){return false;}
-function apply(){M.legacy=mqW.matches;var H=document.documentElement;H.classList.toggle("is-m",!M.legacy);H.classList.toggle("is-wide",wide());if(M.legacy){closeSheet();return;}draw();if(M.who===null&&!asked){asked=true;sheetWho();}}
+function wide(){return mqW.matches&&!M.legacy;}
+function apply(){var H=document.documentElement;H.classList.toggle("is-m",!M.legacy);H.classList.toggle("is-wide",wide());if(M.legacy){closeSheet();return;}draw();if(!IN)gate("code");else if(!M.who)gate("who");}
 var mqW=window.matchMedia("(min-width:900px)");M.sp=curSp();
 if(mqW.addEventListener)mqW.addEventListener("change",apply);else mqW.addListener(apply);
 $("mback").addEventListener("click",function(){M.legacy=false;apply();window.scrollTo(0,0);});
