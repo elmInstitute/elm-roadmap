@@ -590,7 +590,7 @@ drawSteps();drawBoard();drawProjects();show(location.hash.slice(1));
 html.is-m body{padding:0}
 html.is-m .wrap,html.is-m .nav,html.is-m .mback{display:none}
 html.is-m #m{display:block}
-.mback{position:fixed;z-index:12;left:16px;top:12px;min-height:44px;border:0;border-radius:999px;padding:0 18px;background:var(--ink);color:var(--bg);font:700 15px var(--body);cursor:pointer}
+.mback{display:none;position:fixed;z-index:12;left:16px;top:12px;min-height:44px;border:0;border-radius:999px;padding:0 18px;background:var(--ink);color:var(--bg);font:700 15px var(--body);cursor:pointer}
 .mtop>div{display:flex;align-items:center;gap:18px}
 .mleg{display:none}
 /* computer: the same three views, side by side */
@@ -972,8 +972,8 @@ var sy=null;
 $("msheet-g").addEventListener("touchstart",function(e){sy=e.touches[0].clientY;},{passive:true});
 $("msheet-g").addEventListener("touchend",function(e){if(sy!==null&&e.changedTouches[0].clientY-sy>40)closeSheet();sy=null;},{passive:true});
 
-function wide(){return mqW.matches&&!M.legacy;}
-function apply(){var H=document.documentElement;H.classList.toggle("is-m",!M.legacy);H.classList.toggle("is-wide",wide());if(M.legacy){closeSheet();return;}draw();if(M.who===null&&!asked){asked=true;sheetWho();}}
+function wide(){return false;}
+function apply(){M.legacy=mqW.matches;var H=document.documentElement;H.classList.toggle("is-m",!M.legacy);H.classList.toggle("is-wide",wide());if(M.legacy){closeSheet();return;}draw();if(M.who===null&&!asked){asked=true;sheetWho();}}
 var mqW=window.matchMedia("(min-width:900px)");M.sp=curSp();
 if(mqW.addEventListener)mqW.addEventListener("change",apply);else mqW.addListener(apply);
 $("mback").addEventListener("click",function(){M.legacy=false;apply();window.scrollTo(0,0);});
