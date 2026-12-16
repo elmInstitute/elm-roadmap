@@ -887,7 +887,7 @@ function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorag
 function js(k){try{return JSON.parse(ls(k)||"{}")||{};}catch(e){return {};}}
 var API=window.ELM_API||"https://script.google.com/macros/s/AKfycbzWziPBuJ8vwG44NwvOX819htYl_IlKxt88OBdot26suDLooNH8O5NF-WRs45E42j8d/exec";
 var ADMIN="Abdullah",SK=["backlog","todo","doing","done"],SL={backlog:"Backlog",todo:"To do",doing:"In progress",done:"Done"};
-var TOK=ls("elm-tok")||"",IN=!!TOK&&!!ls("elm-me"),gEmail="";
+var TOK=ls("elm-tok")||"",IN=!!TOK&&!!ls("elm-me"),gEmail="",gName="";
 var TICK=js("elm-ticks"),STAT=js("elm-stat"),PASS=ls("elm-pass")||"",pend=null;
 M.who=ls("elm-me");
 var LONG=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
@@ -1026,7 +1026,7 @@ function sheetCh(ci){var ph=document.querySelectorAll(".ph")[ci],h='<p class="s-
 function sheetWho(){openSheet('<h2>You are '+esc(M.who||"signed in")+'</h2><p>Signed in on this device. Sign out if someone else will use it.</p>','<button class="btn ghost" data-mact="out">Sign out</button>');}
 function gate(step,err){var g=$("mgate"),h='<div class="mgate-in"><img src="logo.png" alt="Elm">';
   if(step==="email")h+='<h1>Team only. No tourists.</h1><p>This is where Elm and Arqam Space get built. Type your email and we will send you a code.</p><form class="passf" id="g-form" data-step="email"><label for="g-in">'+(err||"Your email")+'</label><div><input id="g-in" type="email" inputmode="email" autocomplete="email" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="send" required value="'+esc(gEmail)+'"><button class="btn" id="g-go">Send code</button></div></form><button class="linkbtn" data-mact="nosy">I am just looking</button>';
-  else if(step==="code")h+='<p class="gar" lang="ar" dir="rtl">جاهز تبلّش؟</p><h1>Check your inbox.</h1><p>We sent a 6-digit code to '+esc(gEmail)+'. It works for 10 minutes.</p><form class="passf" id="g-form" data-step="code"><label for="g-in">'+(err||"Your code")+'</label><div><input id="g-in" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]*" maxlength="6" enterkeyhint="go" required><button class="btn" id="g-go">Come in</button></div></form><button class="linkbtn" data-mact="gcode">Use a different email</button>';
+  else if(step==="code")h+='<p class="gar" lang="ar" dir="rtl">جاهز تبلّش؟</p><h1>Check your inbox'+(gName?", "+esc(gName):"")+'.</h1><p>We sent a 6-digit code to '+esc(gEmail)+'. It works for 10 minutes.</p><form class="passf" id="g-form" data-step="code"><label for="g-in">'+(err||"Your code")+'</label><div><input id="g-in" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]*" maxlength="6" enterkeyhint="go" required><button class="btn" id="g-go">Come in</button></div></form><button class="linkbtn" data-mact="gcode">Use a different email</button>';
   else if(err==="unknown")h+='<h1>Hmm. You are not on the list.</h1><p>That email is not on the team list. If it should be, ask Abdullah to add you. Nicely.</p><button class="btn" data-mact="gcode">Try another email</button>';
   else h+='<h1>Just looking? This is not a museum.</h1><p>Nothing to see here. The plan is for the people building it. If that is you, come in with your email.</p><button class="btn" data-mact="gcode">Fine, I am on the team</button>';
   g.innerHTML=h+'</div>';g.hidden=false;g.scrollTop=0;document.documentElement.style.overflow="hidden";var f=$("g-in");if(f){f.addEventListener("focus",function(){setTimeout(function(){try{f.scrollIntoView({block:"center",behavior:"smooth"});}catch(e){}},300);});if(step==="code"||window.matchMedia("(hover:hover)").matches)f.focus();}}
@@ -1035,7 +1035,7 @@ function signOut(){TOK="";ls("elm-tok","");IN=false;closeSheet();gate("email");}
 function tryGate(step,v){var b=$("g-go");b.textContent="One second";b.disabled=true;
   function net(){gate(step,"Could not reach the server. Check your connection and try again.");}
   if(step==="email"){gEmail=v.trim().toLowerCase();post({action:"code",email:gEmail}).then(function(r){
-      if(r&&r.ok)gate("code");else if(r&&r.error==="unknown")gate("nope","unknown");else gate("email",r&&r.error==="slow"?"Too many tries. Wait a few minutes, then try again.":"Could not send the code. Try again.");}).catch(net);}
+      if(r&&r.ok){gName=r.name||"";gate("code");}else if(r&&r.error==="unknown")gate("nope","unknown");else gate("email",r&&r.error==="slow"?"Too many tries. Wait a few minutes, then try again.":"Could not send the code. Try again.");}).catch(net);}
   else post({action:"verify",email:gEmail,code:v.trim()}).then(function(r){
       if(r&&r.ok){TOK=r.token;ls("elm-tok",TOK);M.who=r.name;ls("elm-me",r.name);IN=true;M.openP={};if(r.statuses){STAT=r.statuses;keepStat();}ungate();draw();}
       else gate("code",r&&r.error==="slow"?"Too many tries. Go back and ask for a new code.":"Nope, that is not the code. Try again.");}).catch(net);}
