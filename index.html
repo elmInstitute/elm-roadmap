@@ -599,7 +599,7 @@ html.is-m #m{display:block}
 .mtop>div{display:flex;align-items:center;gap:18px}
 .mleg{display:none}
 .bookbtn{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 14px;border-radius:999px;background:#D43840;color:#FBF6E1;font-weight:700;font-size:14px;text-decoration:none;white-space:nowrap}
-.bookbtn:focus-visible{outline:2px solid #2A2320;outline-offset:2px}
+.bookbtn:focus-visible{outline:2px solid #2A2320;outline-offset:2px}.bookbtn.arq{background:#5E3F2B;margin-left:8px}@media (max-width:480px){.bookbtn{padding:0 11px;gap:6px;font-size:13px}.bookbtn svg{display:none}}
 #mv-me.on{display:flex;flex-direction:column}
 .me-a,.me-b{display:contents}
 .mweek{order:1}.me-b>*{order:2}.me-a>.mcard,.me-a>.mroad{order:3}
@@ -869,7 +869,7 @@ html.is-wide .msheet.out .msheet-c{animation-name:mright}
 
 <button class="mback" id="mback">Back to the board</button>
 <div class="m" id="m">
-  <header class="mtop"><img src="logo.png" alt="Elm"><div><a class="bookbtn" href="book/" target="_blank" rel="noopener" aria-label="Open the book"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5"/></svg>The book</a><button class="linkbtn mleg" data-mact="legacy">Timeline view</button><button class="mwho" id="mwho" data-mact="who"></button></div></header>
+  <header class="mtop"><img src="logo.png" alt="Elm"><div><a class="bookbtn" href="book/" target="_blank" rel="noopener" aria-label="Open the Elm book"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5"/></svg>Elm book</a><a class="bookbtn arq" href="arqam-book/" target="_blank" rel="noopener" aria-label="Open the Arqam book"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5"/></svg>Arqam book</a><button class="linkbtn mleg" data-mact="legacy">Timeline view</button><button class="mwho" id="mwho" data-mact="who"></button></div></header>
   <div class="mvs">
   <div class="mv on" id="mv-me"></div>
   <div class="mv" id="mv-team"></div>
