@@ -130,7 +130,7 @@ function prog(page){const el=$('prog');if(!el.dataset.ok){const st=Object.values
 function startPage(){const m=/^#p-(\d+)$/.exec(location.hash);if(m)return +m[1];try{const v=localStorage.getItem('arqambook-page');if(v!=null)return +v}catch(e){}return 0}
 // faces: front, endpaper, p1..pN, endpaper, back
 const F=['front','endpaper'];for(let i=1;i<=N;i++)F.push('p'+String(i).padStart(2,'0'));F.push('endpaper','back');
-const L=F.length/2,src=k=>'pages/'+k+'.jpg';
+const L=F.length/2,src=k=>'pages/'+k+'.jpg?v=1797516309';
 const book=$('book'),leavesEl=$('leaves'),tabs=$('tabs');
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 let f=0,zc=900;const turning=new Map(),leaves=[];
@@ -161,7 +161,7 @@ function place(){
 }
 function drawTabs(){
  const w=book.offsetWidth,h=book.offsetHeight;tabs.innerHTML='';if(f==L)return;
- starts.forEach((s,k)=>{const b=document.createElement('button');b.className='tab';b.style.background=`${M.cols[s.c]} url(pages/tab-${s.c+1}.jpg) center/cover`;
+ starts.forEach((s,k)=>{const b=document.createElement('button');b.className='tab';b.style.background=`${M.cols[s.c]} url(pages/tab-${s.c+1}.jpg?v=1797516309) center/cover`;
   b.innerHTML='<span>'+String(s.c+1).padStart(2,'0')+'</span>';b.setAttribute('aria-label','Chapter '+(s.c+1)+': '+NMt(M.names[s.c]));b.title=NMt(M.names[s.c]);
   b.style.top=(h*.06+k*h*.128)+'px';
   if(f>0&&s.v<=f){b.classList.add('l');b.style.left=(-42)+'px'}else b.style.left=(w+(f==0?4:12))+'px';
