@@ -707,6 +707,12 @@ html.is-wide .msheet-b{flex:1}
 .tix:before,.tix:after{content:"";position:absolute;right:70px;width:16px;height:16px;border-radius:50%;background:var(--bg)}
 .tix:before{top:-8px}.tix:after{bottom:-8px}
 .tix-main{display:flex;flex-direction:column;gap:4px;min-width:0;padding:14px 14px 14px 16px}
+.m .tix.s-backlog{--c:#8C8279}.m .tix.s-todo{--c:var(--blue)}.m .tix.s-doing{--c:var(--mustard)}.m .tix.s-done{--c:var(--green)}
+.tix{box-shadow:inset 6px 0 0 var(--c)}
+.tix-main{padding-left:22px}
+.tst{display:flex;align-items:center;gap:8px;font-style:normal;font-size:15px;font-weight:700;padding-bottom:2px}
+.tst i{flex:none;width:12px;height:12px;border-radius:50%;background:var(--c)}
+.tix.s-backlog .tst i{background:none;box-shadow:inset 0 0 0 2px var(--c)}
 .tix-main b{font-size:17px;font-weight:700;line-height:1.25}
 .tix-main span{font-size:15px;color:var(--muted)}
 .tix-main em{font-style:normal;font-size:13px;font-weight:700}
@@ -920,7 +926,7 @@ function buzz(){try{if(navigator.vibrate)navigator.vibrate(14);}catch(e){}}
 function gl(s){return '<i class="st st-'+s+'" aria-hidden="true">'+(s==="done"?CHECK:"")+'</i>';}
 
 function tix(x,n){var d=dueDay(x,n),s=stat(x,n),o=owners(x).filter(function(p){return p!==M.who;});
-  return '<button class="tix t-'+x.t+(s==="done"?" done":"")+'" data-mi="'+x.i+'" data-mn="'+n+'"><span class="tix-main"><b>'+esc(deliv(x,n))+'</b><span>'+esc(x.p)+(o.length?", with "+esc(o.join(" and ")):"")+'</span>'+(s==="doing"?"<em>In progress</em>":s==="backlog"?"<em>Backlog</em>":"")+(x.pr===1&&s!=="done"?'<em>'+x.all+' tickets wait on this</em>':"")+'</span><span class="tix-stub"><small>'+dn(d)+'</small><b>'+new Date(d).getDate()+'</b><small>'+MONS[new Date(d).getMonth()]+'</small></span><span class="stamp" lang="ar">تمّ</span></button>';}
+  return '<button class="tix t-'+x.t+(s==="done"?" done":"")+' s-'+s+'" data-mi="'+x.i+'" data-mn="'+n+'"><span class="tix-main"><i class="tst"><i></i>'+SL[s]+'</i><b>'+esc(deliv(x,n))+'</b><span>'+esc(x.p)+(o.length?", with "+esc(o.join(" and ")):"")+'</span>'+(x.pr===1&&s!=="done"?'<em>'+x.all+' tickets wait on this</em>':"")+'</span><span class="tix-stub"><small>'+dn(d)+'</small><b>'+new Date(d).getDate()+'</b><small>'+MONS[new Date(d).getMonth()]+'</small></span><span class="stamp" lang="ar">تمّ</span></button>';}
 function row(x,n,showWho){var d=dueDay(x,n);
   return '<button class="mrow t-'+x.t+'" data-mi="'+x.i+'" data-mn="'+n+'">'+gl(stat(x,n))+'<b'+(stat(x,n)==="done"?' class="dn"':"")+'>'+esc(deliv(x,n))+'</b><small>'+(showWho?(x.o?esc(x.o):"No owner yet"):dn(d)+" "+new Date(d).getDate())+'</small></button>';}
 
